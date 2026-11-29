@@ -1,0 +1,80 @@
+# 项目元数据：列表、首页卡片和详情页头部
+title: "Joplin Search Integration"
+description: "Display your local Joplin notes alongside web search results, preview Markdown notes in the browser, or search them from the address bar."
+type: Browser Extension
+tags: ["Joplin", "Search", "Productivity", "Chrome", "Firefox", "Edge"]
+previewImage: /images/projects/joplin-search-integration.jpg
+created: "2023-01-07"
+updated: "2026-11-29"
+links:
+  - { type: store, icon: chrome, name: "Chrome", url: "https://chromewebstore.google.com/detail/joplin-search-integration/mcjkdcifkhjenpfjacnbhpdcnjknjkhj" }
+  - { type: store, icon: firefox, name: "Firefox", url: "https://addons.mozilla.org/firefox/addon/joplin-search-integration/" }
+  - { type: store, icon: edge, name: "Edge", url: "https://microsoftedge.microsoft.com/addons/detail/kfpmhcdofcjbiloecjjfijmdpllbjibf" }
+  - { type: other, icon: website, name: "Documentation", url: "https://joplin-utils.rxliuli.com/en-US/joplin-search-integration/" }
+  - { type: social, icon: github, name: "GitHub", url: "https://github.com/rxliuli/joplin-utils" }
+  - { type: social, icon: discord, name: "Discord", url: "https://discord.gg/gFhKUthc88" }
+
+# 详情页内容
+icon: /images/projects/icons/joplin-search-integration.png
+tagline: Surface your Joplin notes alongside web search results.
+intro: >-
+  Half the things you look up online are already written down in your own notes. Joplin Search Integration connects to
+  your local Joplin app and shows matching notes right next to search results, so you find what you already wrote
+  without leaving the browser.
+screenshot:
+  src: /images/projects/joplin-search-integration.jpg
+  alt: Matching local Joplin notes shown in the right sidebar alongside Kagi web search results
+install:
+  note: Chrome, Firefox and Edge · Free and open source
+
+blocks:
+  - type: steps
+    title: Set up once
+    image:
+      src: /images/projects/joplin-search-integration/settings.jpg
+      alt: The Joplin Search Integration settings page connected to the local Joplin Web Clipper service
+    items:
+      - In Joplin desktop, open **Tools › Options › Web Clipper** and enable the Web Clipper service.
+      - Copy your **Authorization token** from the Web Clipper settings.
+      - Click the extension toolbar icon to open Settings, paste the token (and adjust the **Base URL** if not `http://localhost:41184`), then click **Save & Test Connection**.
+    note: >-
+      Running Joplin Dev? Use port `27583` (`http://localhost:27583`). Pairs nicely with [Joplin VSCode Plugin](/project/joplin-vscode-plugin) using the same Web Clipper token.
+
+  - type: features
+    title: Notes where you search
+    items:
+      - title: Six search engines
+        body: >-
+          Automatically surfaces matching Joplin notes in the sidebar on Google, Bing, Baidu, DuckDuckGo, Brave Search,
+          and Kagi Search — including in-page navigation updates.
+      - title: Address bar quick search
+        body: >-
+          Type `@joplin` followed by `Tab` in the browser address bar to search notes from any tab, or leave the query
+          blank to jump to recently updated notes.
+      - title: Built-in note reader
+        body: >-
+          Click any result to read the full note inside the browser with GitHub Flavored Markdown, KaTeX math rendering,
+          and a one-click **Open in Joplin** button.
+      - title: Adaptive theme
+        body: >-
+          Matches the search page's light or dark background in the sidebar, and follows your operating system's light
+          or dark appearance on the settings and note reader pages.
+
+  - type: list
+    title: Read notes right in the browser
+    image:
+      src: /images/projects/joplin-search-integration/note-preview.jpg
+      alt: The built-in note reader rendering a Markdown Joplin note with an Open in Joplin button in the header
+    items:
+      - title: Full Markdown and math.
+        body: Renders headings, lists, blockquotes, tables, code blocks, and KaTeX equations cleanly without switching apps.
+      - title: Jump straight to desktop.
+        body: Click **Open in Joplin** in the top bar whenever you want to edit the note in the Joplin desktop app.
+      - title: Local Web Clipper API.
+        body: Connects directly to your running Joplin instance over `http://localhost:41184` (or `27583`) with live connection verification.
+
+privacy:
+  - >-
+    The extension talks only to the Joplin Web Clipper service you configure, usually the Joplin app running locally on
+    your own computer. See the [Privacy Policy](/webstore/privacy) for details.
+license: MIT
