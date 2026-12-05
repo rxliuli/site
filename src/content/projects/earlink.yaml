@@ -1,0 +1,68 @@
+# 项目元数据：列表、首页卡片和详情页头部
+title: "EarLink"
+description: "An open-source Web Bluetooth controller for Edifier headphones and earbuds right in the browser, with no account or companion app."
+type: Website
+tags: ["Web Bluetooth", "PWA", "Edifier", "Solid.js"]
+previewImage: /images/projects/earlink.jpg
+created: "2026-12-05"
+updated: "2026-12-05"
+links:
+  - { type: other, icon: website, name: "Website", url: "https://earlink.rxliuli.com" }
+  - { type: social, icon: github, name: "GitHub", url: "https://github.com/rxliuli/earlink" }
+
+# 详情页内容
+icon: /images/projects/icons/earlink.png
+tagline: Control your Edifier headphones from the browser, no vendor app required.
+intro: >-
+  Most Bluetooth headphones lock basic settings like noise cancellation, EQ presets, and touch gestures behind a
+  phone-only companion app full of ads and account prompts. EarLink talks directly to your headphones over Web
+  Bluetooth from desktop or mobile, and can be installed as a standalone PWA.
+screenshot:
+  src: /images/projects/earlink.jpg
+  alt: EarLink controlling an EDIFIER W820NB headset with battery level, ANC mode selector, ambient gain slider and device settings
+install:
+  note: Chrome, Edge, or Safari with PolyBLE · Free and open source
+
+blocks:
+  - type: features
+    title: What it controls
+    items:
+      - title: Noise control and EQ
+        body: >-
+          Switch between ANC, ambient sound, and normal mode with ambient gain `-3..+3`, or switch EQ presets
+          (Classic, Pop, Classical, Rock) depending on the model.
+      - title: Battery and device settings
+        body: >-
+          Read 1% battery (or separate left/right earbud levels), toggle low-latency game mode, adjust prompt volume,
+          set an auto-shutdown timer, remap touch gestures, and rename Bluetooth devices.
+      - title: Cross-browser and PWA
+        body: >-
+          Works natively in Chrome and Edge via Web Bluetooth, and on macOS and iOS Safari with
+          [PolyBLE](https://github.com/rxliuli/polyble). Install it to your Dock or Home Screen as a standalone app.
+      - title: Preview without hardware
+        body: >-
+          Try both supported headphone models in offline demo mode before pairing, or open the built-in device drawer
+          to inspect raw hex protocol frames.
+
+  - type: list
+    title: Hardware-tested models
+    items:
+      - title: EDIFIER W820NB (Legacy V1).
+        body: >-
+          Tested on firmware `v1.0.6`. Supports 1% battery, ANC / ambient / off modes, ambient gain, game mode, prompt
+          volume `0..15`, shutdown timer, media controls, and device rename.
+      - title: EDIFIER XS3 (ConneX V2).
+        body: >-
+          Tested on firmware `v1.0.4`. Supports independent L/R earbud battery, EQ presets, game mode, prompt volume,
+          shutdown timer, left/right double- and triple-tap remapping, media controls, and device rename.
+      - title: Local macOS CLI.
+        body: >-
+          The repository also includes a Swift CoreBluetooth CLI (`pnpm probe`) that auto-detects V1 and V2 protocols
+          for scanning, reading status, and changing settings from the terminal.
+
+privacy:
+  - >-
+    EarLink is a static site that communicates directly with your headphones over local Web Bluetooth
+    (`navigator.bluetooth`). No audio, device identifiers, or settings leave your device.
+  - No accounts, no analytics, and no third-party tracking scripts.
+license: GPL-3.0
