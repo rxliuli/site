@@ -25,18 +25,21 @@
   @apply text-foreground;
 }
 
-.prose :is(h1, h2, h3, h4, h5, h6):hover .heading-link::before {
-  content: '#';
-  position: absolute;
-  left: -1.5rem;
-  opacity: 0.5;
-  @apply text-primary;
+@media (hover: hover) and (min-width: 768px) {
+  .prose :is(h1, h2, h3, h4, h5, h6):hover .heading-link::before {
+    content: '#';
+    position: absolute;
+    left: -1.5rem;
+    opacity: 0.5;
+    @apply text-primary;
+  }
 }
 
 @custom-variant dark (&:is(.dark *));
 
 body {
   @apply m-0 font-sans;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -139,6 +142,14 @@ code {
   color: var(--subtle-foreground);
 }
 
+@media (pointer: coarse) {
+  .copy-button::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+  }
+}
+
 .copy-button .hidden {
   display: none;
 }
@@ -166,4 +177,24 @@ code {
 .prose :is(h1, h2, h3, h4) {
   font-family: var(--font-display);
   letter-spacing: -0.01em;
+}
+
+/* 防止正文中的长链接、行内代码与内嵌媒体撑破移动端视口 */
+:where(.prose a, .prose :not(pre) > code) {
+  overflow-wrap: anywhere;
+}
+
+.prose :is(img, video) {
+  max-width: 100%;
+  height: auto;
+}
+
+.prose iframe {
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.prose pre {
+  overscroll-behavior-x: contain;
 }

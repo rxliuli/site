@@ -32,7 +32,7 @@ const pageUrl = canonical || `${siteUrl}${Astro.url.pathname}`
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0d0e11" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -77,10 +77,10 @@ const pageUrl = canonical || `${siteUrl}${Astro.url.pathname}`
       }}
     />
   </head>
-  <body class="min-h-screen bg-background text-foreground">
-    <div class="flex min-h-screen flex-col">
+  <body class="min-h-dvh bg-background text-foreground">
+    <div class="flex min-h-dvh flex-col">
       <Header />
-      <main class="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6">
+      <main class="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 sm:px-6">
         <slot />
       </main>
       <Footer />
@@ -108,13 +108,15 @@ const pageUrl = canonical || `${siteUrl}${Astro.url.pathname}`
 
           // Create copy button
           const button = document.createElement('button')
+          button.type = 'button'
           button.className = 'copy-button'
+          button.setAttribute('aria-label', 'Copy code')
           button.innerHTML = `
-            <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="copy-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
             </svg>
-            <svg class="check-icon hidden" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="check-icon hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
           `

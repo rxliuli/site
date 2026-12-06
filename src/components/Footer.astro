@@ -11,10 +11,10 @@ const links = [
     class="flex flex-col items-start justify-between gap-4 border-t border-border py-8 font-mono text-xs text-muted-foreground sm:flex-row sm:items-center"
   >
     <p>© {new Date().getFullYear()} rxliuli</p>
-    <div class="flex gap-5">
+    <div class="flex flex-wrap gap-x-5 gap-y-2">
       {
         links.map((link) => (
-          <a href={link.href} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-primary">
+          <a href={link.href} target="_blank" rel="noopener noreferrer" class="py-1 transition-colors hover:text-primary">
             {link.name}
           </a>
         ))

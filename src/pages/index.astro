@@ -70,13 +70,13 @@ const tile = 'rounded-3xl border border-border bg-card'
 <Layout title="rxliuli">
   <div class="flex flex-wrap gap-4 pt-6">
     <!-- 自我介绍 -->
-    <section class:list={[tile, 'flex min-h-[340px] flex-[2_1_560px] flex-col justify-between gap-8 p-7 sm:p-9']}>
+    <section class:list={[tile, 'flex min-h-[340px] min-w-0 flex-[2_1_560px] flex-col justify-between gap-8 p-6 sm:p-9']}>
       <span class="font-mono text-sm text-muted-foreground">$ whoami</span>
       <div class="flex flex-col gap-4">
-        <h1 class="font-display text-[clamp(2.25rem,5.4vw,4rem)] leading-[1.02] font-bold tracking-tight">
+        <h1 class="font-display text-[clamp(2rem,1rem+4.5vw,4rem)] leading-[1.04] font-bold tracking-tight">
           rxliuli. I build small tools for the browser, the Mac, and the web.
         </h1>
-        <p class="max-w-xl text-[17px] leading-relaxed text-subtle-foreground">
+        <p class="max-w-xl text-base leading-relaxed text-subtle-foreground sm:text-[17px]">
           I like to create interesting things, using programming and writing as tools.
         </p>
       </div>
@@ -87,7 +87,7 @@ const tile = 'rounded-3xl border border-border bg-card'
               href={it.href}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex h-11 items-center rounded-xl border border-border-strong px-4 text-sm font-medium transition-colors hover:border-primary hover:text-primary"
+              class="inline-flex min-h-11 items-center rounded-xl border border-border-strong px-4 py-2 text-sm font-medium transition-colors hover:border-primary hover:text-primary"
             >
               {it.name}
             </a>
@@ -96,9 +96,9 @@ const tile = 'rounded-3xl border border-border bg-card'
       </div>
     </section>
 
-    <div class="flex flex-[1_1_300px] flex-col gap-4">
+    <div class="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
       <!-- 按类型统计 -->
-      <div class="flex flex-1 flex-col gap-4 rounded-3xl bg-primary p-7 text-primary-foreground">
+      <div class="flex flex-1 flex-col gap-4 rounded-3xl bg-primary p-6 text-primary-foreground sm:p-7">
         <div class="flex items-baseline gap-3">
           <span class="font-display text-7xl leading-[0.9] font-bold tracking-tighter">{allProjects.length}</span>
           <span class="font-mono text-sm">tools shipped</span>
@@ -119,7 +119,7 @@ const tile = 'rounded-3xl border border-border bg-card'
       </div>
 
       <!-- 运行平台 -->
-      <div class:list={[tile, 'flex flex-col gap-3.5 px-7 py-6']}>
+      <div class:list={[tile, 'flex flex-col gap-3.5 px-6 py-5 sm:px-7 sm:py-6']}>
         <span class="font-mono text-sm text-muted-foreground">runs on</span>
         <div class="flex flex-wrap gap-2">
           {platforms.map((it) => <span class="rounded-full bg-secondary px-3 py-1.5 text-[13px] font-medium">{it}</span>)}
@@ -132,7 +132,7 @@ const tile = 'rounded-3xl border border-border bg-card'
       featured.map((project) => (
         <a
           href={`/project/${project.slug}`}
-          class:list={[tile, 'group flex flex-[1.4_1_340px] flex-col gap-5 p-7 transition-colors hover:border-border-strong sm:p-8']}
+          class:list={[tile, 'group flex min-w-0 flex-[1.4_1_340px] flex-col gap-5 p-6 transition-colors hover:border-border-strong sm:p-8']}
         >
           <div class="flex flex-wrap items-center justify-between gap-3">
             <span class="rounded-lg border border-primary px-2.5 py-1 font-mono text-xs text-primary">
@@ -141,7 +141,7 @@ const tile = 'rounded-3xl border border-border bg-card'
             <span class="font-mono text-sm text-muted-foreground">latest</span>
           </div>
           <div class="flex flex-col gap-2.5">
-            <h2 class="font-display text-4xl font-bold tracking-tight transition-colors group-hover:text-primary">
+            <h2 class="font-display text-3xl font-bold tracking-tight transition-colors group-hover:text-primary sm:text-4xl">
               {project.title}
             </h2>
             <p class="leading-relaxed text-subtle-foreground">{project.description}</p>
@@ -156,7 +156,7 @@ const tile = 'rounded-3xl border border-border bg-card'
       latestPost && (
         <a
           href={`/blog/${latestPost.slug}`}
-          class:list={[tile, 'group flex flex-[1_1_280px] flex-col justify-between gap-6 p-7 transition-colors hover:border-border-strong']}
+          class:list={[tile, 'group flex min-w-0 flex-[1_1_280px] flex-col justify-between gap-6 p-6 transition-colors hover:border-border-strong sm:p-7']}
         >
           <span class="font-mono text-sm text-muted-foreground">
             latest post · {dayjs(latestPost.date).format('MMM D')}
@@ -173,7 +173,7 @@ const tile = 'rounded-3xl border border-border bg-card'
     }
 
     <!-- 文章列表 -->
-    <section class:list={[tile, 'flex flex-[1_1_100%] flex-col gap-2 p-7 sm:p-8']}>
+    <section class:list={[tile, 'flex min-w-0 flex-[1_1_100%] flex-col gap-2 p-6 sm:p-8']}>
       <div class="flex flex-wrap items-center justify-between gap-3 pb-2">
         <h2 class="font-display text-2xl font-semibold">Writing</h2>
         <a href="/blog" class="text-sm font-medium text-primary hover:underline">All {posts.length} posts →</a>
@@ -182,10 +182,10 @@ const tile = 'rounded-3xl border border-border bg-card'
         recentPosts.map((post) => (
           <a
             href={`/blog/${post.slug}`}
-            class="flex items-baseline justify-between gap-6 border-t border-border py-3.5 transition-colors hover:text-primary"
+            class="flex items-baseline justify-between gap-4 border-t border-border py-3.5 transition-colors hover:text-primary sm:gap-6"
           >
-            <span class="leading-snug">{post.title}</span>
-            <span class="font-mono text-xs whitespace-nowrap text-muted-foreground">
+            <span class="min-w-0 leading-snug">{post.title}</span>
+            <span class="shrink-0 font-mono text-xs whitespace-nowrap text-muted-foreground">
               {dayjs(post.date).format('YYYY-MM-DD')}
             </span>
           </a>

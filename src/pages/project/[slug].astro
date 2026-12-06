@@ -29,12 +29,15 @@ const inline = (text: string) =>
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/`([^`]+)`/g, '<code class="rounded-md bg-secondary px-1.5 py-0.5 font-mono text-[0.9em] text-foreground">$1</code>')
+    .replace(
+      /`([^`]+)`/g,
+      '<code class="rounded-md bg-secondary px-1.5 py-0.5 font-mono text-[0.9em] text-foreground [overflow-wrap:anywhere]">$1</code>',
+    )
     .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-foreground">$1</strong>')
     .replace(
       /\[([^\]]+)\]\(([^)\s]+)\)/g,
       (_, label, href) =>
-        `<a href="${href}"${href.startsWith('/') ? '' : ' target="_blank" rel="noopener noreferrer"'} class="text-primary underline underline-offset-2">${label}</a>`,
+        `<a href="${href}"${href.startsWith('/') ? '' : ' target="_blank" rel="noopener noreferrer"'} class="text-primary underline underline-offset-2 [overflow-wrap:anywhere]">${label}</a>`,
     )
 
 // 商店链接是主要操作，其余（源码、社区、文档）降级为文字链接
@@ -74,10 +77,10 @@ const related = sortBy(sameKind, [(it) => -new Date(it.created ?? it.updated).ge
 
 const tile = 'rounded-3xl border border-border bg-card'
 const buttonBase =
-  'store-link inline-flex h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors'
+  'store-link inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-colors'
 const buttonIdle = 'border-border-strong hover:border-primary hover:text-primary'
 const buttonActive = 'border-primary bg-primary text-primary-foreground hover:bg-primary/90'
-const sectionTitle = 'font-display text-3xl font-bold tracking-tight'
+const sectionTitle = 'font-display text-2xl font-bold tracking-tight sm:text-3xl'
 const sectionIntro = 'max-w-2xl leading-relaxed text-subtle-foreground'
 const note = 'max-w-3xl text-sm leading-relaxed text-muted-foreground'
 ---
@@ -85,27 +88,27 @@ const note = 'max-w-3xl text-sm leading-relaxed text-muted-foreground'
 <Layout title={`${meta.title} - rxliuli`} description={meta.description} image={meta.previewImage} type="website">
   <div class="flex flex-wrap gap-4 pt-6">
     <!-- 标题与安装 -->
-    <section class:list={[tile, 'flex flex-[2_1_560px] flex-col gap-8 p-7 sm:p-9']}>
+    <section class:list={[tile, 'flex min-w-0 flex-[2_1_560px] flex-col gap-6 p-5 sm:gap-8 sm:p-9']}>
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <span class="font-mono text-sm text-muted-foreground">
+        <span class="min-w-0 font-mono text-sm text-muted-foreground [overflow-wrap:anywhere]">
           <a href="/project" class="transition-colors hover:text-primary">~/projects</a>/{meta.slug}
         </span>
         <a
           href={`/project?type=${kind.slug}`}
-          class="rounded-lg border border-primary px-2.5 py-1 font-mono text-xs text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+          class="shrink-0 rounded-lg border border-primary px-2.5 py-1 font-mono text-xs text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
         >
           {kind.label.replace(/s$/, '').toLowerCase()}
         </a>
       </div>
-      <div class="flex flex-col gap-4">
+      <div class="flex min-w-0 flex-col gap-4">
         {meta.icon && <img src={meta.icon} alt="" width="64" height="64" class="h-16 w-16 rounded-2xl" />}
-        <h1 class="font-display text-[clamp(2.25rem,5.4vw,3.75rem)] leading-[1.02] font-bold tracking-tight">
+        <h1 class="font-display text-[clamp(1.875rem,1rem+4.5vw,3.75rem)] leading-[1.04] font-bold tracking-tight">
           {meta.title}
         </h1>
-        <p class="font-display text-[clamp(1.25rem,2.4vw,1.6rem)] leading-snug font-medium">{meta.tagline}</p>
-        <p class="max-w-2xl text-[17px] leading-relaxed text-subtle-foreground" set:html={inline(meta.intro)} />
+        <p class="font-display text-[clamp(1.125rem,0.75rem+1.6vw,1.6rem)] leading-snug font-medium">{meta.tagline}</p>
+        <p class="max-w-2xl text-base leading-relaxed text-subtle-foreground sm:text-[17px]" set:html={inline(meta.intro)} />
       </div>
-      <div class="mt-auto flex flex-col gap-4">
+      <div class="mt-auto flex min-w-0 flex-col gap-4">
         {
           primaryLinks.length > 0 && (
             <div class="flex flex-wrap gap-2.5" data-store-links>
@@ -126,15 +129,17 @@ const note = 'max-w-3xl text-sm leading-relaxed text-muted-foreground'
         }
         {
           meta.install?.command && (
-            <div class="flex max-w-xl items-center justify-between gap-3 rounded-xl border border-border bg-background py-1.5 pr-1.5 pl-4">
-              <code class="overflow-x-auto font-mono text-sm whitespace-nowrap text-subtle-foreground">
-                <span class="text-muted-foreground select-none">$ </span>
-                {meta.install.command}
+            <div class="flex max-w-xl min-w-0 items-center justify-between gap-2 rounded-xl border border-border bg-background py-1.5 pr-1.5 pl-3.5 sm:gap-3 sm:pl-4">
+              <code
+                tabindex="0"
+                class="min-w-0 flex-1 overflow-x-auto overscroll-x-contain py-1 font-mono text-xs whitespace-nowrap text-subtle-foreground sm:text-sm"
+              >
+                <span class="text-muted-foreground select-none">$ </span>{meta.install.command}
               </code>
               <button
                 type="button"
                 data-copy={meta.install.command}
-                class="h-8 shrink-0 rounded-lg border border-border-strong px-3 font-mono text-xs transition-colors hover:border-primary hover:text-primary"
+                class="min-h-9 shrink-0 rounded-lg border border-border-strong px-3 font-mono text-xs transition-colors hover:border-primary hover:text-primary sm:min-h-8"
               >
                 copy
               </button>
@@ -157,12 +162,12 @@ const note = 'max-w-3xl text-sm leading-relaxed text-muted-foreground'
     </section>
 
     <!-- 项目信息 -->
-    <aside class:list={[tile, 'flex flex-[1_1_280px] flex-col gap-1 px-7 py-6']}>
+    <aside class:list={[tile, 'flex min-w-0 flex-[1_1_280px] flex-col gap-1 px-5 py-5 sm:px-7 sm:py-6']}>
       {
         facts.map((fact) => (
           <div class="flex items-baseline justify-between gap-4 border-b border-border py-3">
-            <span class="font-mono text-sm text-muted-foreground">{fact.label}</span>
-            <span class="text-right text-[15px] font-medium">{fact.value}</span>
+            <span class="shrink-0 font-mono text-sm text-muted-foreground">{fact.label}</span>
+            <span class="min-w-0 text-right text-[15px] font-medium">{fact.value}</span>
           </div>
         ))
       }
@@ -183,7 +188,7 @@ const note = 'max-w-3xl text-sm leading-relaxed text-muted-foreground'
     <!-- 截图 -->
     {
       screenshot && (
-        <div class:list={[tile, 'flex-[1_1_100%] overflow-hidden']}>
+        <div class:list={[tile, 'min-w-0 flex-[1_1_100%] overflow-hidden']}>
           <img src={screenshot.src} alt={screenshot.alt} class="h-auto w-full" />
         </div>
       )
@@ -203,22 +208,22 @@ const note = 'max-w-3xl text-sm leading-relaxed text-muted-foreground'
               {block.type === 'features' && (
                 <div class="grid gap-4 md:grid-cols-2 md:[&>:last-child:nth-child(odd)]:col-span-2">
                   {block.items.map((item) => (
-                    <div class="flex flex-col gap-2.5 rounded-[20px] border border-border bg-card p-6">
+                    <div class="flex min-w-0 flex-col gap-2.5 rounded-[20px] border border-border bg-card p-5 sm:p-6">
                       <h3 class="font-display text-lg font-semibold">{item.title}</h3>
-                      <p class="text-[15px] leading-relaxed text-subtle-foreground" set:html={inline(item.body)} />
+                      <p class="min-w-0 text-[15px] leading-relaxed text-subtle-foreground" set:html={inline(item.body)} />
                     </div>
                   ))}
                 </div>
               )}
 
               {block.type === 'list' && (
-                <ul class:list={[tile, 'flex flex-col px-7 py-3']}>
+                <ul class:list={[tile, 'flex flex-col px-5 py-2 sm:px-7 sm:py-3']}>
                   {block.items.map((item) => (
-                    <li class="flex gap-4 border-b border-border py-4 last:border-b-0">
-                      <span class="font-mono text-primary" aria-hidden="true">
+                    <li class="flex min-w-0 gap-3.5 border-b border-border py-4 last:border-b-0 sm:gap-4">
+                      <span class="shrink-0 font-mono text-primary" aria-hidden="true">
                         →
                       </span>
-                      <p class="leading-relaxed text-subtle-foreground">
+                      <p class="min-w-0 flex-1 leading-relaxed text-subtle-foreground">
                         <strong class="font-semibold text-foreground" set:html={inline(item.title)} />{' '}
                         <span set:html={inline(item.body)} />
                       </p>
@@ -228,13 +233,13 @@ const note = 'max-w-3xl text-sm leading-relaxed text-muted-foreground'
               )}
 
               {block.type === 'steps' && (
-                <ol class:list={[tile, 'flex flex-col gap-5 p-7']}>
+                <ol class:list={[tile, 'flex flex-col gap-5 p-5 sm:p-7']}>
                   {block.items.map((step, i) => (
-                    <li class="flex items-baseline gap-4">
+                    <li class="flex min-w-0 items-baseline gap-3.5 sm:gap-4">
                       <span class="flex h-8 w-8 shrink-0 items-center justify-center self-start rounded-lg bg-secondary font-mono text-sm text-primary">
                         {i + 1}
                       </span>
-                      <p class="pt-1 leading-relaxed text-subtle-foreground" set:html={inline(step)} />
+                      <p class="min-w-0 flex-1 pt-1 leading-relaxed text-subtle-foreground" set:html={inline(step)} />
                     </li>
                   ))}
                 </ol>
@@ -243,11 +248,12 @@ const note = 'max-w-3xl text-sm leading-relaxed text-muted-foreground'
               {block.type === 'code' && (
                 <pre
                   data-no-copy
+                  tabindex="0"
                   class:list={[
                     tile,
-                    'overflow-x-auto p-7 font-mono leading-relaxed text-subtle-foreground',
+                    'overflow-x-auto overscroll-x-contain p-5 font-mono leading-relaxed text-subtle-foreground sm:p-7',
                     // 与配图并排时栏宽减半，缩小字号让目录树完整显示
-                    block.image ? 'text-sm lg:text-xs' : 'text-sm',
+                    block.image ? 'text-xs sm:text-sm lg:text-xs' : 'text-xs sm:text-sm',
                   ]}
                 >{block.code.trimEnd()}</pre>
               )}
@@ -268,15 +274,15 @@ const note = 'max-w-3xl text-sm leading-relaxed text-muted-foreground'
     }
 
     <!-- 隐私与支持 -->
-    <div class="flex flex-[1_1_100%] flex-wrap gap-4 pt-12">
-      <section class:list={[tile, 'flex flex-[2_1_480px] flex-col gap-4 p-7 sm:p-9']}>
+    <div class="flex min-w-0 flex-[1_1_100%] flex-wrap gap-4 pt-12">
+      <section class:list={[tile, 'flex min-w-0 flex-[2_1_480px] flex-col gap-4 p-5 sm:p-9']}>
         <span class="font-mono text-sm text-muted-foreground">privacy</span>
         {meta.privacy.map((paragraph) => (
-          <p class="max-w-2xl text-[17px] leading-relaxed text-subtle-foreground" set:html={inline(paragraph)} />
+          <p class="max-w-2xl text-base leading-relaxed text-subtle-foreground sm:text-[17px]" set:html={inline(paragraph)} />
         ))}
       </section>
       {supportLinks.length > 0 && (
-        <section class:list={[tile, 'flex flex-[1_1_280px] flex-col gap-4 p-7 sm:p-9']}>
+        <section class:list={[tile, 'flex min-w-0 flex-[1_1_280px] flex-col gap-4 p-5 sm:p-9']}>
           <span class="font-mono text-sm text-muted-foreground">support</span>
           <p class="leading-relaxed text-subtle-foreground">Found a bug or want a feature? Open an issue or come say hi.</p>
           <div class="mt-auto flex flex-wrap gap-2.5">
@@ -285,7 +291,7 @@ const note = 'max-w-3xl text-sm leading-relaxed text-muted-foreground'
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex h-11 items-center rounded-xl border border-border-strong px-4 text-sm font-medium transition-colors hover:border-primary hover:text-primary"
+                class="inline-flex min-h-11 items-center rounded-xl border border-border-strong px-4 py-2 text-sm font-medium transition-colors hover:border-primary hover:text-primary"
               >
                 {link.name} ↗
               </a>

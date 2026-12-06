@@ -8,7 +8,7 @@ const kinds = countByKind(projects)
 const description = 'A collection of my work and side projects, including browser extensions, apps, and websites.'
 
 const filterClass =
-  'project-filter inline-flex h-10 items-center gap-2 rounded-xl border border-border px-4 text-sm font-medium transition-colors hover:border-border-strong aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground'
+  'project-filter inline-flex min-h-10 items-center gap-2 rounded-xl border border-border px-3.5 py-2 text-sm font-medium transition-colors hover:border-border-strong aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:px-4'
 ---
 
 <Layout title="Projects - rxliuli" description={description}>
@@ -39,7 +39,7 @@ const filterClass =
             <a
               href={`/project/${project.slug}`}
               data-kind={kind.slug}
-              class="project-card group flex flex-col overflow-hidden rounded-[20px] border border-border bg-card transition-colors hover:border-border-strong"
+              class="project-card group flex min-w-0 flex-col overflow-hidden rounded-[20px] border border-border bg-card transition-colors hover:border-border-strong"
             >
               {project.previewImage && (
                 <img
@@ -49,9 +49,9 @@ const filterClass =
                   class="aspect-video w-full border-b border-border object-cover"
                 />
               )}
-              <div class="flex flex-1 flex-col gap-3 p-6">
+              <div class="flex flex-1 flex-col gap-3 p-5 sm:p-6">
                 <div class="flex items-start justify-between gap-2">
-                  <h2 class="font-display text-xl font-semibold transition-colors group-hover:text-primary">
+                  <h2 class="min-w-0 font-display text-xl font-semibold transition-colors group-hover:text-primary">
                     {project.title}
                   </h2>
                   <span class="shrink-0 rounded-md bg-secondary px-2 py-1 font-mono text-[11px] text-subtle-foreground">

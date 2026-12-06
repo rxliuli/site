@@ -46,7 +46,11 @@ const description = 'Thoughts, ideas, and tutorials on web development, design, 
         <div class="flex flex-wrap gap-2">
           {
             allTags.sort().map((tag) => (
-              <button class="tag-filter px-3 py-1 font-mono text-xs rounded-full border border-border transition-colors" data-tag={tag}>
+              <button
+                type="button"
+                class="tag-filter rounded-full border border-border px-3 py-1.5 font-mono text-xs transition-colors"
+                data-tag={tag}
+              >
                 {tag}
               </button>
             ))
@@ -71,8 +75,8 @@ const description = 'Thoughts, ideas, and tutorials on web development, design, 
                   <h2 class="post-title font-display text-2xl font-semibold tracking-tight group-hover:text-primary transition-colors">
                     {post.title}
                   </h2>
-                  <div class="flex items-center gap-2 font-mono text-xs text-muted-foreground">
-                    <time datetime={post.date}>{dayjs(post.date).format('YYYY-MM-DD')}</time>
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground">
+                    <time class="shrink-0" datetime={post.date}>{dayjs(post.date).format('YYYY-MM-DD')}</time>
                     {post.tags && post.tags.length > 0 && (
                       <>
                         <span>•</span>

@@ -10,12 +10,15 @@ const currentPath = Astro.url.pathname
 const isActive = (href: string) => (href === '/' ? currentPath === '/' : currentPath.startsWith(href))
 ---
 
-<header class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+<header class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:gap-4 sm:px-6">
   <a href="/" class="font-mono text-sm font-medium transition-colors hover:text-primary">
     ~/rxliuli<span class="text-primary">_</span>
   </a>
 
-  <nav class="flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1 text-sm font-medium">
+  <nav
+    aria-label="Primary"
+    class="flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1 text-[13px] font-medium sm:text-sm"
+  >
     {
       navigation.map((item) => (
         <a
@@ -23,7 +26,7 @@ const isActive = (href: string) => (href === '/' ? currentPath === '/' : current
           {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
           aria-current={!item.external && isActive(item.href) ? 'page' : undefined}
           class:list={[
-            'rounded-lg px-3.5 py-2 transition-colors hover:text-primary',
+            'rounded-lg px-2.5 py-2 whitespace-nowrap transition-colors hover:text-primary sm:px-3.5',
             !item.external && isActive(item.href) && 'bg-border',
           ]}
         >
