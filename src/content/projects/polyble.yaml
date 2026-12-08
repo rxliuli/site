@@ -1,0 +1,75 @@
+# 项目元数据：列表、首页卡片和详情页头部
+title: "PolyBLE"
+description: "Open-source Web Bluetooth API (navigator.bluetooth) polyfill for Safari on macOS and iOS, bridged directly to Apple CoreBluetooth."
+type: Browser Extension
+tags: ["Safari", "Web Bluetooth", "macOS", "iOS", "CoreBluetooth"]
+previewImage: /images/projects/polyble.jpg
+created: "2026-12-08"
+updated: "2026-12-08"
+links:
+  - { type: store, icon: safari, name: "Safari", url: "https://apps.apple.com/app/id6843270447" }
+  - { type: social, icon: github, name: "GitHub", url: "https://github.com/rxliuli/polyble" }
+
+# 详情页内容
+icon: /images/projects/icons/polyble.png
+tagline: Standard Web Bluetooth for Safari on macOS and iOS.
+intro: >-
+  Safari and WebKit do not implement the W3C Web Bluetooth API (`navigator.bluetooth`), so web apps that talk to
+  headphones, keyboards, sensors, or microcontrollers fail to connect. PolyBLE bridges standard Web Bluetooth calls
+  directly to Apple's native CoreBluetooth framework through a free, open-source Safari Web Extension.
+screenshot:
+  src: /images/projects/polyble.jpg
+  alt: Safari running a Web Bluetooth site with the PolyBLE device pairing popup showing nearby and connected BLE peripherals
+install:
+  note: Safari on macOS and iOS · Free and open source
+
+blocks:
+  - type: steps
+    title: Set up once
+    items:
+      - Install **PolyBLE** from the App Store and open the app once to click **Allow Bluetooth Access**.
+      - Enable **PolyBLE** in Safari extensions (**Safari › Settings › Extensions** on macOS, or **Settings › Apps › Safari › Extensions** on iOS) and allow it on the websites you want to connect.
+      - Open any Web Bluetooth site (such as [EarLink](/project/earlink)) and connect as usual — PolyBLE opens a device picker whenever a page calls `navigator.bluetooth.requestDevice()`.
+
+  - type: features
+    title: What it supports
+    items:
+      - title: Standard W3C API
+        body: >-
+          Implements `navigator.bluetooth.getAvailability()`, `requestDevice()`, `getDevices()`, `BluetoothUUID`,
+          `BluetoothRemoteGATTServer`, services, characteristics (`readValue`, `writeValue*`, `startNotifications`),
+          and descriptors.
+      - title: System-connected devices
+        body: >-
+          Combines BLE scanning with `retrieveConnectedPeripherals` so peripherals already connected to macOS or iOS
+          (such as Bluetooth headphones) appear right away even when not actively advertising.
+      - title: Dual-mode device picker
+        body: >-
+          Opens as a Safari toolbar popover on macOS or bottom sheet on iOS, and falls back to an isolated closed
+          Shadow DOM `<dialog>` chooser if Safari drops gesture propagation.
+      - title: Explicit per-site access
+        body: >-
+          Requires user confirmation to pair each device with an origin and restricts GATT access to the `filters` and
+          `optionalServices` declared in the request.
+
+  - type: list
+    title: The details
+    items:
+      - title: Native CoreBluetooth bridge.
+        body: >-
+          Injects `navigator.bluetooth` in the `MAIN` world at `document_start` and bridges requests through Safari
+          native messaging to a Swift `CBCentralManager` handler with canonical 128-bit UUIDs.
+      - title: Quiet on passive loads.
+        body: >-
+          Checking `getAvailability()` never triggers the OS Bluetooth permission dialog, and the native event pump
+          only runs while scanning, connected, or viewing the popup.
+      - title: One universal app.
+        body: >-
+          A single App Store install covers Safari on macOS, iPhone, and iPad with no paywalls or site passes.
+
+privacy:
+  - >-
+    100% local. All Bluetooth scanning, pairing, and GATT communication stays on your device between Safari and
+    Apple CoreBluetooth, with zero network requests.
+  - No accounts, no analytics, and no telemetry. Bluetooth permissions and authorized devices remain local to Safari.
+license: GPL-3.0

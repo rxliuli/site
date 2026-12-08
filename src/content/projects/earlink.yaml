@@ -38,7 +38,7 @@ blocks:
       - title: Cross-browser and PWA
         body: >-
           Works natively in Chrome and Edge via Web Bluetooth, and on macOS and iOS Safari with
-          [PolyBLE](https://github.com/rxliuli/polyble). Install it to your Dock or Home Screen as a standalone app.
+          [PolyBLE](/project/polyble). Install it to your Dock or Home Screen as a standalone app.
       - title: Preview without hardware
         body: >-
           Try both supported headphone models in offline demo mode before pairing, or open the built-in device drawer
