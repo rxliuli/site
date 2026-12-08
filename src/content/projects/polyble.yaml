@@ -16,12 +16,12 @@ tagline: Standard Web Bluetooth for Safari on macOS and iOS.
 intro: >-
   Safari and WebKit do not implement the W3C Web Bluetooth API (`navigator.bluetooth`), so web apps that talk to
   headphones, keyboards, sensors, or microcontrollers fail to connect. PolyBLE bridges standard Web Bluetooth calls
-  directly to Apple's native CoreBluetooth framework through a free, open-source Safari Web Extension.
+  directly to Apple's native CoreBluetooth framework through an open-source Safari Web Extension.
 screenshot:
   src: /images/projects/polyble.jpg
   alt: Safari running a Web Bluetooth site with the PolyBLE device pairing popup showing nearby and connected BLE peripherals
 install:
-  note: Safari on macOS and iOS · Free and open source
+  note: Safari on macOS and iOS · Open source · One-time purchase on the App Store
 
 blocks:
   - type: steps
@@ -65,7 +65,8 @@ blocks:
           only runs while scanning, connected, or viewing the popup.
       - title: One universal app.
         body: >-
-          A single App Store install covers Safari on macOS, iPhone, and iPad with no paywalls or site passes.
+          A single one-time App Store purchase covers Safari on macOS, iPhone, and iPad — no subscriptions, no in-app
+          purchases, and no proprietary site passes. You can also build it from source on GitHub.
 
 privacy:
   - >-
