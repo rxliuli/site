@@ -1,0 +1,102 @@
+# 项目元数据：列表、首页卡片和详情页头部
+title: "ChromeMCPAllow"
+description: "A macOS menu bar utility that automatically approves Chrome's \"Allow remote debugging?\" prompt per app by inspecting process ancestry."
+type: App
+tags: ["macOS", "Swift", "Chrome", "MCP"]
+previewImage: /images/projects/chrome-mcp-allow.jpg
+created: "2026-12-15"
+updated: "2026-12-15"
+links:
+  - { type: store, icon: macos, name: "Homebrew", url: "https://github.com/rxliuli/homebrew-tap/blob/main/Casks/chrome-mcp-allow.rb" }
+  - { type: store, icon: macos, name: "macOS", url: "https://github.com/rxliuli/chrome-mcp-allow/releases/latest" }
+  - { type: social, icon: github, name: "GitHub", url: "https://github.com/rxliuli/chrome-mcp-allow" }
+
+# 详情页内容
+icon: /images/projects/icons/chrome-mcp-allow.png
+tagline: Auto-approve Chrome's remote debugging prompt per app, not globally.
+intro: >-
+  Chrome asks for manual confirmation whenever a client connects to its remote debugging port, and resets that
+  approval roughly every day for tools like `chrome-devtools-mcp --autoConnect`. ChromeMCPAllow inspects the
+  connecting client's process ancestry from the menu bar, approves trusted apps silently, and shows a clear
+  confirmation panel for anything unknown.
+screenshot:
+  src: /images/projects/chrome-mcp-allow.jpg
+  alt: ChromeMCPAllow confirmation panel showing the initiating app, full process ancestor chain, and the rule Always Allow will save
+install:
+  command: brew install --cask rxliuli/tap/chrome-mcp-allow
+  note: macOS 13 or later · Developer ID signed and notarized · Free and open source
+
+blocks:
+  - type: steps
+    title: How it works
+    intro: ChromeMCPAllow lives in the menu bar and only steps in when Chrome shows its remote debugging prompt.
+    items:
+      - Install and launch ChromeMCPAllow, then grant **Accessibility** access in System Settings › Privacy & Security › Accessibility.
+      - Connect a tool such as `chrome-devtools-mcp --autoConnect` to Google Chrome on `127.0.0.1:9222`.
+      - When an unrecognized client connects, ChromeMCPAllow opens a non-blocking panel showing the initiating app, full process ancestor chain, and the exact rule **Always Allow** will save.
+      - Click **Always Allow** once. Future prompts from that app are approved silently, while unknown processes still pause for confirmation.
+
+  - type: features
+    title: Per-app control, minimal overhead
+    items:
+      - title: Process ancestry matching
+        body: >-
+          Walks the connecting socket's parent chain via `sysctl` and `proc_pidpath`, skipping generic shells,
+          runtimes, interpreters, and terminals so rules target the real initiating app.
+      - title: Native libproc and AXObserver
+        body: >-
+          Inspects `127.0.0.1:9222` sockets directly with Darwin `libproc` (no `lsof` polling) and listens for
+          Chrome sheets with `AXObserver`, suspending timers completely when paused or Chrome is closed.
+      - title: Multilingual Chrome UI
+        body: >-
+          Reads Chrome's installed `locale.pak` directly at runtime with structural fallback, so prompt detection
+          works across Chrome UI languages without hardcoded strings.
+      - title: Menu bar controls
+        body: >-
+          Review recent activity, manage or copy saved rules, toggle Launch at Login, pause or resume watching,
+          and edit `policy.json` with automatic reload.
+
+  - type: code
+    title: Editable policy file
+    intro: >-
+      Rules live in `~/Library/Application Support/ChromeMCPAllow/policy.json` and reload automatically whenever
+      the file changes.
+    code: |
+      {
+        "version": 1,
+        "rules": [
+          {
+            "kind": "executablePath",
+            "value": "/Users/you/.local/bin/agy",
+            "displayName": "agy",
+            "decision": "allow",
+            "createdAt": "2026-12-15T02:50:33Z"
+          }
+        ]
+      }
+    note: >-
+      Supports `executablePath`, `processTitle`, and `chainSignature` rules. **Deny** and **Allow Once** never
+      write to disk. Pass `--identity <pid>` to inspect the rule derived for any live process.
+
+  - type: list
+    title: Good to know
+    items:
+      - title: One permission.
+        body: >-
+          Accessibility access is required to detect and click Chrome's confirmation sheet. Developer ID signing
+          preserves permission across Homebrew upgrades.
+      - title: Menu bar only.
+        body: Native Swift and AppKit (`LSUIElement`) with no Dock icon and negligible idle footprint.
+      - title: Threat model.
+        body: >-
+          Refines Chrome's global confirmation into per-app ancestry checks within a trusted local user session.
+          It only automates Chrome's local `127.0.0.1:9222` prompt and grants no additional privileges.
+      - title: No Chrome modifications.
+        body: Never modifies Chrome binaries, profiles, or launch flags.
+
+privacy:
+  - ChromeMCPAllow makes no network requests. There is no account, no analytics, and no telemetry.
+  - >-
+    Process inspection, allow rules (`~/Library/Application Support/ChromeMCPAllow/policy.json`), and rotating
+    decision logs (`~/Library/Logs/ChromeMCPAllow.log`) stay strictly on your Mac.
+license: GPL-3.0
