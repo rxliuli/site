@@ -65,7 +65,7 @@ const description = 'Thoughts, ideas, and tutorials on web development, design, 
           posts.map((post) => (
             <article class="post-item" data-tags={JSON.stringify(post.tags || [])}>
               <a
-                href={`/blog/${post.slug}`}
+                href={`/blog/${post.slug}/`}
                 data-post-link={post.slug}
                 class="kawaii-card kawaii-card-interactive kawaii-reveal group block space-y-4 rounded-[24px] p-5 sm:p-6"
               >

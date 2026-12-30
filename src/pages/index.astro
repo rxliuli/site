@@ -117,7 +117,7 @@ const socials = [
 
       <div class="kawaii-enter flex flex-wrap items-center gap-3 pt-1" style="--enter-delay: 180ms">
         <a
-          href="/project"
+          href="/project/"
           class="kawaii-pill inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-display text-[15px] font-semibold text-primary-foreground shadow-[0_8px_20px_var(--shadow-primary)] hover:bg-[var(--primary-hover)]"
         >
           <span>{allProjects.length} tools shipped</span>
@@ -222,7 +222,7 @@ const socials = [
           {
             kinds.map((kind) => (
               <a
-                href={`/project?type=${kind.slug}`}
+                href={`/project/?type=${kind.slug}`}
                 class="kawaii-pill inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[var(--surface-chip)] px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-[var(--primary-soft)] hover:text-primary sm:text-[13px]"
               >
                 <span>{kind.label}</span>
@@ -240,7 +240,7 @@ const socials = [
         {
           featured.map((project, index) => (
             <a
-              href={`/project/${project.slug}`}
+              href={`/project/${project.slug}/`}
               data-project-link={project.slug}
               class:list={[
                 'kawaii-card kawaii-card-interactive kawaii-reveal group flex min-w-0 flex-col gap-5 rounded-[26px] p-4 sm:p-5',
@@ -330,7 +330,7 @@ const socials = [
         <p class="text-[15px] text-subtle-foreground">Notes on building browser extensions, macOS apps, and the web.</p>
       </div>
       <a
-        href="/blog"
+        href="/blog/"
         class="kawaii-pill kawaii-glass inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-primary hover:bg-[var(--surface-pill-hover)]"
       >
         <span>All {posts.length} posts</span>
@@ -342,7 +342,7 @@ const socials = [
       {
         latestPost && (
           <a
-            href={`/blog/${latestPost.slug}`}
+            href={`/blog/${latestPost.slug}/`}
             data-post-link={latestPost.slug}
             class="kawaii-glass kawaii-card-interactive kawaii-reveal group flex min-w-0 flex-col justify-between gap-6 rounded-[26px] p-6 sm:p-8"
           >
@@ -375,7 +375,7 @@ const socials = [
         {
           recentPosts.map((post) => (
             <a
-              href={`/blog/${post.slug}`}
+              href={`/blog/${post.slug}/`}
               data-post-link={post.slug}
               class="group flex items-baseline justify-between gap-4 border-b border-border py-4 transition-colors last:border-b-0 hover:text-primary sm:gap-6"
             >

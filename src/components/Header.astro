@@ -1,13 +1,14 @@
 ---
 const navigation = [
   { name: 'Home', href: '/' },
-  { name: 'Projects', href: '/project' },
-  { name: 'Blog', href: '/blog' },
+  { name: 'Projects', href: '/project/' },
+  { name: 'Blog', href: '/blog/' },
   { name: 'Store', href: 'https://store.rxliuli.com/', external: true },
 ]
 
 const currentPath = Astro.url.pathname
-const isActive = (href: string) => (href === '/' ? currentPath === '/' : currentPath.startsWith(href))
+const normalizePath = (p: string) => (p.endsWith('/') ? p : `${p}/`)
+const isActive = (href: string) => (href === '/' ? currentPath === '/' : normalizePath(currentPath).startsWith(normalizePath(href)))
 ---
 
 <header

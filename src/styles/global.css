@@ -434,6 +434,14 @@ code {
 
 /* Cross-document & same-document View Transitions */
 @media (prefers-reduced-motion: no-preference) {
+  ::view-transition,
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    pointer-events: none;
+  }
+
   ::view-transition-group(*) {
     animation-duration: 300ms;
     animation-timing-function: var(--ease-soft);

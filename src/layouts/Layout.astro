@@ -155,7 +155,6 @@ const pageUrl = canonical || `${siteUrl}${Astro.url.pathname}`
     {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
     <link rel="preload" href={stylesUrl} as="style" />
     <link rel="stylesheet" href={stylesUrl} />
-    <link rel="expect" href="#main-content" blocking="render" />
     <meta name="generator" content={Astro.generator} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <SEO
@@ -199,21 +198,7 @@ const pageUrl = canonical || `${siteUrl}${Astro.url.pathname}`
       </main>
       <Footer />
     </div>
-    <script
-      is:inline
-      type="speculationrules"
-      set:html={JSON.stringify({
-        prefetch: [
-          {
-            where: { href_matches: '/*' },
-            eagerness: 'moderate',
-          },
-        ],
-      })}
-    />
     <script>
-      import { prefetch } from 'astro:prefetch'
-
       const media = window.matchMedia('(prefers-color-scheme: dark)')
 
       const getSystemScheme = () => (media.matches ? 'dark' : 'light')
@@ -248,19 +233,6 @@ const pageUrl = canonical || `${siteUrl}${Astro.url.pathname}`
       media.addEventListener('change', () => {
         notifyThemeChange()
       })
-
-      // Warm same-origin pages on touchstart for mobile browsers without Speculation Rules (e.g. iOS Safari)
-      document.addEventListener(
-        'touchstart',
-        (event) => {
-          const target = event.target
-          const anchor = target instanceof Element ? target.closest('a[href]') : null
-          if (anchor instanceof HTMLAnchorElement && anchor.origin === location.origin && !anchor.target) {
-            prefetch(anchor.href, { ignoreSlowConnection: true })
-          }
-        },
-        { passive: true },
-      )
 
       const bindThemeToggle = () => {
         document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
