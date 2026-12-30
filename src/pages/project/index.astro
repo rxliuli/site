@@ -90,6 +90,20 @@ const filterClass =
     </div>
   </div>
 
+  <script is:inline>
+    ;(() => {
+      const kind = new URLSearchParams(location.search).get('type') ?? ''
+      if (!kind) return
+      const buttons = document.querySelectorAll('.project-filter')
+      const validKinds = new Set([...buttons].map((it) => it.dataset.kind))
+      if (!validKinds.has(kind)) return
+      buttons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.kind === kind)))
+      document.querySelectorAll('.project-card').forEach((card) => {
+        card.hidden = card.dataset.kind !== kind
+      })
+    })()
+  </script>
+
   <script>
     const initProjectFilters = () => {
       const buttons = document.querySelectorAll<HTMLButtonElement>('.project-filter')
@@ -150,6 +164,5 @@ const filterClass =
     }
 
     initProjectFilters()
-    document.addEventListener('astro:page-load', initProjectFilters)
   </script>
 </Layout>

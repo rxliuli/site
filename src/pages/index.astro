@@ -60,7 +60,7 @@ const socials = [
 ]
 ---
 
-<Layout title="rxliuli" fullWidth>
+<Layout title="rxliuli" fullWidth preloadImage="/logo512.jpg">
   <!-- Star Hero -->
   <section class="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-7 px-4 pt-3 pb-20 sm:gap-10 sm:px-6 sm:pt-10 sm:pb-32 md:grid-cols-[minmax(0,1.15fr)_minmax(260px,0.85fr)] md:gap-12">
     <div class="order-2 flex min-w-0 flex-col items-start gap-5 sm:gap-6 md:order-1">
@@ -179,11 +179,12 @@ const socials = [
 
         <div class="group relative h-52 w-52 rounded-full bg-[var(--avatar-ring)] p-2 shadow-[0_6px_14px_var(--shadow-soft),0_22px_48px_var(--shadow-hover)] ring-1 ring-[var(--glass-rim)] transition-transform duration-500 [transition-timing-function:var(--ease-poyon)] hover:-rotate-2 hover:scale-[1.03] sm:h-72 sm:w-72 sm:p-2.5 lg:h-80 lg:w-80">
           <img
-            src="/logo.png"
+            src="/logo512.jpg"
             alt="rxliuli avatar"
             width="512"
             height="512"
             fetchpriority="high"
+            decoding="sync"
             class="h-full w-full rounded-full object-cover"
           />
         </div>

@@ -509,8 +509,8 @@ code {
     animation-duration: 220ms;
   }
 
-  /* Choreographed hero entrance: initial cold visit only (never double-animates during ClientRouter SPA transitions) */
-  :root:not([data-spa-nav='1']) .kawaii-enter {
+  /* Choreographed hero entrance: initial cold visit only (never double-animates on in-site navigations) */
+  :root:not([data-skip-enter='1']) .kawaii-enter {
     animation: kawaii-fade-rise 620ms var(--ease-silky) var(--enter-delay, 0ms) both;
   }
 
@@ -530,7 +530,7 @@ code {
     transition: transform 480ms var(--ease-poyon);
   }
 
-  :root:not([data-spa-nav='1']) .kawaii-ribbon-enter {
+  :root:not([data-skip-enter='1']) .kawaii-ribbon-enter {
     animation: kawaii-ribbon-pop 600ms var(--ease-poyon) 170ms both;
   }
 
@@ -549,7 +549,7 @@ code {
     }
   }
 
-  :root:not([data-spa-nav='1']) .kawaii-star-enter {
+  :root:not([data-skip-enter='1']) .kawaii-star-enter {
     animation: kawaii-star-in 640ms ease-out both;
     animation: kawaii-star-in 760ms linear(0, 0.36 14%, 1.07 42%, 0.98 66%, 1.01 84%, 1) 60ms both;
     transform-origin: 50% 85%;
@@ -566,7 +566,7 @@ code {
     }
   }
 
-  :root:not([data-spa-nav='1']) .kawaii-bubble-float {
+  :root:not([data-skip-enter='1']) .kawaii-bubble-float {
     animation: kawaii-bubble-bob 2.2s ease-in-out 200ms 2 alternate;
   }
 

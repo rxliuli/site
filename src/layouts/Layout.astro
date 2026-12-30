@@ -2,7 +2,6 @@
 import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
 import stylesUrl from '../styles/global.css?url'
-import { ClientRouter } from 'astro:transitions'
 import { SEO } from 'astro-seo'
 
 interface Props {
@@ -13,6 +12,7 @@ interface Props {
   canonical?: string
   twitterCard?: 'summary' | 'summary_large_image'
   fullWidth?: boolean
+  preloadImage?: string
 }
 
 const {
@@ -23,6 +23,7 @@ const {
   canonical,
   twitterCard = 'summary_large_image',
   fullWidth = false,
+  preloadImage,
 } = Astro.props
 
 const siteUrl = 'https://rxliuli.com'
@@ -37,17 +38,112 @@ const pageUrl = canonical || `${siteUrl}${Astro.url.pathname}`
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <script is:inline>
-      try {
-        const stored = localStorage.getItem('color-scheme')
-        if (stored === 'light' || stored === 'dark') {
-          document.querySelector('meta[name="color-scheme"]').content = stored
+    <style is:inline>
+      @view-transition {
+        navigation: auto;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @view-transition {
+          navigation: none;
         }
-      } catch {}
+      }
+    </style>
+    <script is:inline>
+      ;(() => {
+        const readStoredScheme = () => {
+          try {
+            const stored = localStorage.getItem('color-scheme')
+            return stored === 'light' || stored === 'dark' ? stored : null
+          } catch {
+            return null
+          }
+        }
+
+        const applyStoredScheme = () => {
+          const meta = document.querySelector('meta[name="color-scheme"]')
+          if (meta) {
+            meta.content = readStoredScheme() ?? 'light dark'
+          }
+        }
+
+        applyStoredScheme()
+
+        // Suppress initial-load opacity:0 hero animations on in-site navigations and repeat visits
+        try {
+          const sameOriginRef = document.referrer && new URL(document.referrer).origin === location.origin
+          const seenHome = sessionStorage.getItem('kawaii-home-seen') === '1'
+          if (sameOriginRef || seenHome) {
+            document.documentElement.dataset.skipEnter = '1'
+          }
+          if (location.pathname === '/' || location.pathname === '/index.html') {
+            sessionStorage.setItem('kawaii-home-seen', '1')
+          }
+        } catch {}
+
+        const clearSharedTags = () => {
+          document.querySelectorAll('[data-vt-icon], [data-vt-title]').forEach((el) => {
+            if (el.style.viewTransitionName) {
+              el.style.viewTransitionName = ''
+            }
+          })
+        }
+
+        const tagSharedElements = (urlStr) => {
+          if (!urlStr) return
+          try {
+            const pathname = new URL(urlStr, location.origin).pathname
+            const projectMatch = pathname.match(/^\/project\/([^/]+)\/?$/)
+            if (projectMatch) {
+              const slug = decodeURIComponent(projectMatch[1])
+              const card = document.querySelector(`[data-project-link="${CSS.escape(slug)}"]`)
+              if (card) {
+                const icon = card.querySelector('[data-vt-icon]')
+                const title = card.querySelector('[data-vt-title]')
+                if (icon) icon.style.viewTransitionName = `project-icon-${slug}`
+                if (title) title.style.viewTransitionName = `project-title-${slug}`
+              }
+            }
+            const postMatch = pathname.match(/^\/blog\/([^/]+)\/?$/)
+            if (postMatch) {
+              const slug = decodeURIComponent(postMatch[1])
+              const card = document.querySelector(`[data-post-link="${CSS.escape(slug)}"]`)
+              const title = card?.querySelector('[data-vt-title]')
+              if (title) title.style.viewTransitionName = `post-title-${slug}`
+            }
+          } catch {}
+        }
+
+        window.addEventListener('pageswap', (event) => {
+          if (!event.viewTransition) return
+          clearSharedTags()
+          const toUrl = event.activation?.entry?.url
+          if (toUrl) tagSharedElements(toUrl)
+          event.viewTransition.finished.catch(() => {}).finally(clearSharedTags)
+        })
+
+        window.addEventListener('pagereveal', (event) => {
+          if (!event.viewTransition) return
+          clearSharedTags()
+          const fromUrl = window.navigation?.activation?.from?.url
+          if (fromUrl) tagSharedElements(fromUrl)
+          event.viewTransition.ready.catch(() => {})
+          event.viewTransition.finished.catch(() => {}).finally(clearSharedTags)
+        })
+
+        window.addEventListener('pageshow', (event) => {
+          clearSharedTags()
+          delete document.documentElement.dataset.vt
+          if (event.persisted) {
+            applyStoredScheme()
+            const stored = readStoredScheme()
+            const resolved = stored ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+            window.dispatchEvent(new CustomEvent('kawaii-theme-change', { detail: { theme: resolved } }))
+          }
+        })
+      })()
     </script>
     <meta name="theme-color" content="#fdf7fa" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1b141e" media="(prefers-color-scheme: dark)" />
-    <ClientRouter />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -56,8 +152,10 @@ const pageUrl = canonical || `${siteUrl}${Astro.url.pathname}`
     />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="192x192" href="/logo192.jpg" />
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
     <link rel="preload" href={stylesUrl} as="style" />
     <link rel="stylesheet" href={stylesUrl} />
+    <link rel="expect" href="#main-content" blocking="render" />
     <meta name="generator" content={Astro.generator} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <SEO
@@ -93,12 +191,29 @@ const pageUrl = canonical || `${siteUrl}${Astro.url.pathname}`
   <body class="min-h-dvh text-foreground">
     <div class="kawaii-shell flex min-h-dvh flex-col">
       <Header />
-      <main class:list={['w-full min-w-0 flex-1', !fullWidth && 'mx-auto max-w-6xl px-4 sm:px-6']}>
+      <main
+        id="main-content"
+        class:list={['w-full min-w-0 flex-1', !fullWidth && 'mx-auto max-w-6xl px-4 sm:px-6']}
+      >
         <slot />
       </main>
       <Footer />
     </div>
+    <script
+      is:inline
+      type="speculationrules"
+      set:html={JSON.stringify({
+        prefetch: [
+          {
+            where: { href_matches: '/*' },
+            eagerness: 'moderate',
+          },
+        ],
+      })}
+    />
     <script>
+      import { prefetch } from 'astro:prefetch'
+
       const media = window.matchMedia('(prefers-color-scheme: dark)')
 
       const getSystemScheme = () => (media.matches ? 'dark' : 'light')
@@ -116,221 +231,39 @@ const pageUrl = canonical || `${siteUrl}${Astro.url.pathname}`
         window.dispatchEvent(new CustomEvent('kawaii-theme-change', { detail: { theme: getResolvedScheme() } }))
       }
 
-      const applyScheme = (value: 'light' | 'dark' | null, doc: Document = document) => {
-        const meta = doc.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')
+      const applyScheme = (value: 'light' | 'dark' | null) => {
+        const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')
         if (meta) {
           meta.content = value ?? 'light dark'
         }
-        if (doc === document) {
-          notifyThemeChange()
-        }
+        notifyThemeChange()
       }
 
-      const tagSharedElements = (doc: Document, urlStr: string | undefined | null) => {
-        const tagged: HTMLElement[] = []
-        if (!urlStr) return tagged
-        try {
-          const pathname = new URL(urlStr, location.origin).pathname
-          const projectMatch = pathname.match(/^\/project\/([^/]+)\/?$/)
-          if (projectMatch) {
-            const slug = decodeURIComponent(projectMatch[1])
-            const card = doc.querySelector<HTMLElement>(`[data-project-link="${CSS.escape(slug)}"]`)
-            if (card) {
-              const icon = card.querySelector<HTMLElement>('[data-vt-icon]')
-              const title = card.querySelector<HTMLElement>('[data-vt-title]')
-              if (icon) {
-                icon.style.viewTransitionName = `project-icon-${slug}`
-                tagged.push(icon)
-              }
-              if (title) {
-                title.style.viewTransitionName = `project-title-${slug}`
-                tagged.push(title)
-              }
-            }
+      window.addEventListener('storage', (event) => {
+        if (event.key !== 'color-scheme') return
+        const val = event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : null
+        applyScheme(val)
+      })
+
+      media.addEventListener('change', () => {
+        notifyThemeChange()
+      })
+
+      // Warm same-origin pages on touchstart for mobile browsers without Speculation Rules (e.g. iOS Safari)
+      document.addEventListener(
+        'touchstart',
+        (event) => {
+          const target = event.target
+          const anchor = target instanceof Element ? target.closest('a[href]') : null
+          if (anchor instanceof HTMLAnchorElement && anchor.origin === location.origin && !anchor.target) {
+            prefetch(anchor.href, { ignoreSlowConnection: true })
           }
-          const postMatch = pathname.match(/^\/blog\/([^/]+)\/?$/)
-          if (postMatch) {
-            const slug = decodeURIComponent(postMatch[1])
-            const card = doc.querySelector<HTMLElement>(`[data-post-link="${CSS.escape(slug)}"]`)
-            const title = card?.querySelector<HTMLElement>('[data-vt-title]')
-            if (title) {
-              title.style.viewTransitionName = `post-title-${slug}`
-              tagged.push(title)
-            }
-          }
-        } catch {}
-        return tagged
-      }
-
-      const clearAllSharedTags = () => {
-        document.querySelectorAll<HTMLElement>('[data-vt-icon], [data-vt-title]').forEach((el) => {
-          if (el.style.viewTransitionName) {
-            el.style.viewTransitionName = ''
-          }
-        })
-      }
-
-      // Bind global listeners once across ClientRouter navigations
-      const win = window as Window & { __kawaiiBooted?: boolean }
-      if (!win.__kawaiiBooted) {
-        win.__kawaiiBooted = true
-
-        let uaVisualTransition = false
-        let recentEdgeTouchAt = 0
-
-        const htmlCache = new Map<string, string>()
-        const cacheHtml = (pathname: string, html: string) => {
-          if (!html.includes('astro-view-transitions-enabled')) return
-          if (htmlCache.size >= 24 && !htmlCache.has(pathname)) {
-            const firstKey = htmlCache.keys().next().value
-            if (firstKey !== undefined) htmlCache.delete(firstKey)
-          }
-          htmlCache.set(pathname, html)
-        }
-
-        const warmInitial = () => {
-          const initialPath = location.pathname
-          if (htmlCache.has(initialPath)) return
-          fetch(initialPath, { credentials: 'same-origin' })
-            .then((r) => (r.ok ? r.text() : null))
-            .then((text) => {
-              if (text) cacheHtml(initialPath, text)
-            })
-            .catch(() => {})
-        }
-        if ('requestIdleCallback' in window) {
-          ;(window as Window & { requestIdleCallback: (cb: () => void) => void }).requestIdleCallback(warmInitial)
-        } else {
-          setTimeout(warmInitial, 300)
-        }
-
-        window.addEventListener(
-          'touchstart',
-          (ev) => {
-            const t = ev.touches?.[0]
-            if (!t) return
-            if (t.clientX <= 40 || t.clientX >= window.innerWidth - 40) {
-              recentEdgeTouchAt = performance.now()
-            }
-          },
-          { passive: true, capture: true },
-        )
-
-        window.addEventListener(
-          'popstate',
-          (ev) => {
-            const popEv = ev as PopStateEvent & { hasUAVisualTransition?: boolean }
-            if (popEv.hasUAVisualTransition === true) {
-              uaVisualTransition = true
-            } else if (popEv.hasUAVisualTransition === undefined && performance.now() - recentEdgeTouchAt < 1800) {
-              uaVisualTransition = true
-            }
-          },
-          true,
-        )
-
-        const navApi = (window as Window & { navigation?: EventTarget }).navigation
-        navApi?.addEventListener('navigate', (ev) => {
-          const navEv = ev as Event & { hasUAVisualTransition?: boolean }
-          if (navEv.hasUAVisualTransition === true) {
-            uaVisualTransition = true
-          }
-        })
-
-        window.addEventListener('storage', (event) => {
-          if (event.key !== 'color-scheme') return
-          const val = event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : null
-          applyScheme(val)
-        })
-
-        media.addEventListener('change', () => {
-          notifyThemeChange()
-        })
-
-        document.addEventListener('astro:before-preparation', (event: Event) => {
-          const e = event as Event & {
-            to?: URL
-            navigationType?: string
-            newDocument?: Document
-            loader?: () => Promise<void>
-          }
-          clearAllSharedTags()
-          const skipVt = e.navigationType === 'traverse' && uaVisualTransition
-          if (!skipVt && e.to) {
-            tagSharedElements(document, e.to.href)
-          }
-
-          if (e.to && e.to.origin === location.origin && e.loader) {
-            const targetPath = e.to.pathname
-            const origLoader = e.loader
-            if (e.navigationType === 'traverse' && htmlCache.has(targetPath)) {
-              const cached = htmlCache.get(targetPath)!
-              e.loader = async () => {
-                const parsed = new DOMParser().parseFromString(cached, 'text/html')
-                parsed.querySelectorAll('noscript').forEach((el) => el.remove())
-                e.newDocument = parsed
-              }
-            } else {
-              e.loader = async () => {
-                await origLoader()
-                if (e.newDocument) {
-                  cacheHtml(targetPath, `<!doctype html>${e.newDocument.documentElement.outerHTML}`)
-                }
-              }
-            }
-          }
-        })
-
-        document.addEventListener('astro:before-swap', (event: Event) => {
-          const e = event as Event & {
-            from?: URL
-            to?: URL
-            navigationType?: string
-            newDocument?: Document
-            viewTransition?: {
-              ready?: Promise<void>
-              finished?: Promise<void>
-              skipTransition?: () => void
-            }
-          }
-          const skipVt = e.navigationType === 'traverse' && uaVisualTransition
-          uaVisualTransition = false
-          if (!e.newDocument) return
-          // Keep user theme pinned across SPA swap with zero flash
-          applyScheme(getStoredScheme(), e.newDocument)
-          // Suppress initial-load opacity:0 hero animations during in-app transitions
-          e.newDocument.documentElement.dataset.spaNav = '1'
-
-          // Pre-apply /project?type= filter onto newDocument before swap so filtered Back never flashes all cards
-          if (e.to && /^\/project\/?$/.test(e.to.pathname)) {
-            const kind = e.to.searchParams.get('type') ?? ''
-            const filterButtons = e.newDocument.querySelectorAll<HTMLButtonElement>('.project-filter')
-            const validKinds = new Set([...filterButtons].map((btn) => btn.dataset.kind))
-            const resolved = validKinds.has(kind) ? kind : ''
-            filterButtons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.kind === resolved)))
-            e.newDocument.querySelectorAll<HTMLElement>('.project-card').forEach((card) => {
-              card.hidden = resolved !== '' && card.dataset.kind !== resolved
-            })
-          }
-
-          if (skipVt) {
-            clearAllSharedTags()
-            e.viewTransition?.ready?.catch(() => {})
-            e.viewTransition?.finished?.catch(() => {})
-            e.viewTransition?.skipTransition?.()
-            return
-          }
-
-          if (e.from) {
-            tagSharedElements(e.newDocument, e.from.href)
-          }
-        })
-      }
+        },
+        { passive: true },
+      )
 
       const bindThemeToggle = () => {
         document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
-          if (btn.dataset.bound) return
-          btn.dataset.bound = '1'
           btn.addEventListener('click', (event) => {
             const target = getResolvedScheme() === 'dark' ? 'light' : 'dark'
             const nextStored = target === getSystemScheme() ? null : target
@@ -427,14 +360,8 @@ const pageUrl = canonical || `${siteUrl}${Astro.url.pathname}`
         })
       }
 
-      const bootPage = () => {
-        clearAllSharedTags()
-        bindThemeToggle()
-        addCopyButtons()
-      }
-
-      bootPage()
-      document.addEventListener('astro:page-load', bootPage)
+      bindThemeToggle()
+      addCopyButtons()
     </script>
   </body>
 </html>

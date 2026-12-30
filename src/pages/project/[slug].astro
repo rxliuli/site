@@ -342,7 +342,7 @@ const note = 'max-w-3xl text-sm leading-relaxed text-muted-foreground'
     }
   </div>
 
-  <script is:inline data-astro-rerun define:vars={{ buttonIdle, buttonActive }}>
+  <script is:inline define:vars={{ buttonIdle, buttonActive }}>
     ;(() => {
       const ua = navigator.userAgent
       const isApple = /Macintosh|iPhone|iPad/.test(ua)
@@ -391,6 +391,5 @@ const note = 'max-w-3xl text-sm leading-relaxed text-muted-foreground'
     }
 
     initProjectCopy()
-    document.addEventListener('astro:page-load', initProjectCopy)
   </script>
 </Layout>
