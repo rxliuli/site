@@ -1,10 +1,8 @@
 ---
-// Giscus 评论组件
-// 需要在 GitHub 上启用 Discussions 功能
-// 配置信息可以在 https://giscus.app/ 获取
+// Giscus 评论组件，自动跟随昼/夜 Kawaii 主题并在切换时实时同步
 ---
 
-<div class="giscus-container mt-12 pt-8 border-t border-border">
+<div class="giscus-container mt-12 border-t border-border pt-8">
   <div id="giscus-comments"></div>
 </div>
 
@@ -23,17 +21,38 @@
     loading: 'lazy',
   }
 
-  // 动态加载 giscus 脚本
+  const resolveGiscusTheme = (override?: string) => {
+    if (override === 'dark') return 'noborder_dark'
+    if (override === 'light') return 'noborder_light'
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')?.content
+    if (meta === 'dark') return 'noborder_dark'
+    if (meta === 'light') return 'noborder_light'
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'noborder_dark' : 'noborder_light'
+  }
+
+  const syncGiscusTheme = (override?: string) => {
+    const iframe = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame')
+    if (!iframe?.contentWindow) return
+    iframe.contentWindow.postMessage(
+      { giscus: { setConfig: { theme: resolveGiscusTheme(override) } } },
+      'https://giscus.app',
+    )
+  }
+
+  window.addEventListener('kawaii-theme-change', (event) => {
+    const detail = (event as CustomEvent<{ theme?: string }>).detail
+    syncGiscusTheme(detail?.theme)
+  })
+
   function loadGiscus() {
-    // 使用 IntersectionObserver 实现懒加载
     const container = document.getElementById('giscus-comments')
-    if (!container) return
+    if (!container || container.dataset.loaded) return
+    container.dataset.loaded = '1'
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            // 当评论区进入视口时加载 giscus
             const script = document.createElement('script')
             script.src = 'https://giscus.app/client.js'
             script.setAttribute('data-repo', config.repo)
@@ -45,7 +64,7 @@
             script.setAttribute('data-reactions-enabled', config.reactionsEnabled)
             script.setAttribute('data-emit-metadata', config.emitMetadata)
             script.setAttribute('data-input-position', config.inputPosition)
-            script.setAttribute('data-theme', 'transparent_dark')
+            script.setAttribute('data-theme', resolveGiscusTheme())
             script.setAttribute('data-lang', config.lang)
             script.crossOrigin = 'anonymous'
             script.async = true
@@ -61,26 +80,19 @@
     observer.observe(container)
   }
 
-  // 初始化
-  // 使用 requestAnimationFrame 确保主题已经应用
-  function init() {
+  const scheduleGiscus = () => {
     requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        loadGiscus()
-      })
+      loadGiscus()
     })
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init)
-  } else {
-    init()
-  }
+  scheduleGiscus()
+  document.addEventListener('astro:page-load', scheduleGiscus)
 </script>
 
 <style>
   .giscus-container {
-    max-width: 48rem; /* max-w-3xl */
+    max-width: 48rem;
     margin-left: auto;
     margin-right: auto;
   }

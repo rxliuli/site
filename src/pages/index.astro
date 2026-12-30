@@ -11,32 +11,28 @@ import dayjs from 'dayjs'
 const allProjects = await getAllProjects()
 const kinds = countByKind(allProjects)
 
-// 按发布时间倒序，用于挑选“最近的作品”
 const byNewest = sortBy(allProjects, [(it) => -new Date(it.created ?? it.updated).getTime()])
 const newestOf = (type: ProjectMeta['type'], exclude: ProjectMeta[] = []) =>
   byNewest.find((it) => it.type === type && !exclude.includes(it))
 
-// 大卡片：最新的一个浏览器扩展 + 最新的一个 App
 const featured = [newestOf('Browser Extension'), newestOf('App')].filter((it): it is ProjectMeta => !!it)
 
-// 小卡片里手动指定要展示的项目，覆盖“取最新”的默认规则；未指定的类型仍按发布时间取最新
 const pinnedMore: Partial<Record<ProjectMeta['type'], string>> = {
   'Browser Extension': 'twitter-filter',
 }
 
-// 小卡片：每种类型各取一个（排除已在大卡片中出现的）
 const more = kinds
   .map((kind) => {
     const pinnedSlug = pinnedMore[kind.type]
     if (pinnedSlug) {
-      return allProjects.find((it) => it.slug === pinnedSlug)
+      const found = allProjects.find((it) => it.slug === pinnedSlug && !featured.includes(it))
+      if (found) return found
     }
     return newestOf(kind.type, featured)
   })
   .filter((it): it is ProjectMeta => !!it)
   .slice(0, 4)
 
-// 所有项目覆盖到的运行平台
 const platformOrder = ['chrome', 'firefox', 'edge', 'safari', 'macos', 'app store', 'vscode', 'android', 'windows', 'linux', 'web']
 const platformLabels: Record<string, string> = {
   chrome: 'Chrome',
@@ -60,137 +56,347 @@ const recentPosts = restPosts.slice(0, 4)
 
 const socials = [
   { name: 'GitHub', href: 'https://github.com/rxliuli' },
-  { name: 'Discord', href: 'https://discord.gg/gFhKUthc88' },
-  { name: 'Sponsor ♥', href: 'https://github.com/sponsors/rxliuli' },
+  { name: 'Sponsor', href: 'https://github.com/sponsors/rxliuli', heart: true },
 ]
-
-const tile = 'rounded-3xl border border-border bg-card'
 ---
 
-<Layout title="rxliuli">
-  <div class="flex flex-wrap gap-4 pt-6">
-    <!-- 自我介绍 -->
-    <section class:list={[tile, 'flex min-h-[340px] min-w-0 flex-[2_1_560px] flex-col justify-between gap-8 p-6 sm:p-9']}>
-      <span class="font-mono text-sm text-muted-foreground">$ whoami</span>
-      <div class="flex flex-col gap-4">
-        <h1 class="font-display text-[clamp(2rem,1rem+4.5vw,4rem)] leading-[1.04] font-bold tracking-tight">
-          rxliuli. I build small tools for the browser, the Mac, and the web.
+<Layout title="rxliuli" fullWidth>
+  <!-- Star Hero -->
+  <section class="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-7 px-4 pt-3 pb-20 sm:gap-10 sm:px-6 sm:pt-10 sm:pb-32 md:grid-cols-[minmax(0,1.15fr)_minmax(260px,0.85fr)] md:gap-12">
+    <div class="order-2 flex min-w-0 flex-col items-start gap-5 sm:gap-6 md:order-1">
+      <div class="kawaii-title-wrap kawaii-enter relative inline-block" style="--enter-delay: 0ms">
+        <h1 class="kawaii-sticker-title font-display text-[clamp(3.25rem,8vw,5.75rem)] leading-[0.98] font-bold">
+          rxliuli
         </h1>
-        <p class="max-w-xl text-base leading-relaxed text-subtle-foreground sm:text-[17px]">
+        <svg
+          class="kawaii-ribbon-enter pointer-events-none absolute -top-3 -right-8 h-9 w-11 rotate-[14deg] text-primary sm:-top-4 sm:-right-10 sm:h-11 sm:w-14"
+          viewBox="0 0 44 32"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M22 15 C14 5 4 6 5 14 C6 21 15 20 22 15 Z"
+            fill="var(--ribbon-fill)"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M22 15 C30 5 40 6 39 14 C38 21 29 20 22 15 Z"
+            fill="var(--ribbon-fill)"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+          <path d="M20 18 C18 22 15.5 25 13 27.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M24 18 C26 22 28.5 25 31 27.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="22" cy="15" r="3.4" fill="var(--primary-soft)" stroke="currentColor" stroke-width="2.2" />
+        </svg>
+      </div>
+
+      <!-- Frosted speech bubble pointing softly toward the avatar on desktop -->
+      <div
+        class="kawaii-glass kawaii-enter relative max-w-xl rounded-[26px] px-6 py-5 sm:px-7 sm:py-6"
+        style="--enter-delay: 95ms"
+      >
+        <p class="font-display text-xl leading-snug font-semibold text-foreground sm:text-2xl">
+          I build small tools for the browser, the mac, and the web.
+        </p>
+        <p class="mt-2.5 text-[15px] leading-relaxed text-subtle-foreground sm:text-base">
           I like to create interesting things, using programming and writing as tools.
         </p>
+        <svg
+          class="pointer-events-none absolute top-1/2 -right-3.5 hidden h-7 w-4 -translate-y-1/2 text-[var(--bubble-tail)] drop-shadow-[3px_4px_6px_var(--shadow-soft)] md:block"
+          viewBox="0 0 16 28"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M0 4 C6 8 13 11 15 14 C13 17 6 20 0 24 Z" />
+        </svg>
       </div>
-      <div class="flex flex-wrap gap-2.5">
+
+      <div class="kawaii-enter flex flex-wrap items-center gap-3 pt-1" style="--enter-delay: 180ms">
+        <a
+          href="/project"
+          class="kawaii-pill inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-display text-[15px] font-semibold text-primary-foreground shadow-[0_8px_20px_var(--shadow-primary)] hover:bg-[var(--primary-hover)]"
+        >
+          <span>{allProjects.length} tools shipped</span>
+          <svg
+            class="h-4 w-4"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3.5 8h9M8.5 4l4 4-4 4" />
+          </svg>
+        </a>
+
         {
           socials.map((it) => (
             <a
               href={it.href}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex min-h-11 items-center rounded-xl border border-border-strong px-4 py-2 text-sm font-medium transition-colors hover:border-primary hover:text-primary"
+              class="kawaii-pill kawaii-glass inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-foreground hover:bg-[var(--surface-pill-hover)] hover:text-primary"
             >
-              {it.name}
+              {it.heart && (
+                <svg
+                  class="h-4 w-4 text-primary"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M10 17.2c-.3 0-.6-.1-.8-.3C5.3 13.7 2.5 11.2 2.5 7.8 2.5 5.4 4.3 3.6 6.6 3.6c1.4 0 2.7.7 3.4 1.8.7-1.1 2-1.8 3.4-1.8 2.3 0 4.1 1.8 4.1 4.2 0 3.4-2.8 5.9-6.7 9.1-.2.2-.5.3-.8.3Z" />
+                </svg>
+              )}
+              <span>{it.name}</span>
             </a>
           ))
         }
       </div>
-    </section>
+    </div>
 
-    <div class="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
-      <!-- 按类型统计 -->
-      <div class="flex flex-1 flex-col gap-4 rounded-3xl bg-primary p-6 text-primary-foreground sm:p-7">
-        <div class="flex items-baseline gap-3">
-          <span class="font-display text-7xl leading-[0.9] font-bold tracking-tighter">{allProjects.length}</span>
-          <span class="font-mono text-sm">tools shipped</span>
+    <!-- Star Figure: sunlit/moonlit circular mat + sticker portrait -->
+    <div class="order-1 flex justify-center md:order-2 md:justify-end">
+      <div class="kawaii-star-enter relative flex items-center justify-center">
+        <div
+          class="kawaii-star-mat pointer-events-none absolute -inset-6 rounded-full blur-[2px]"
+          aria-hidden="true"
+        ></div>
+        <div
+          class="kawaii-bubble-float pointer-events-none absolute -top-5 -left-6 h-12 w-12 rounded-full border border-[var(--glass-rim)] bg-[var(--glass-bg)] shadow-[inset_0_2px_6px_var(--glass-inset)]"
+          aria-hidden="true"
+        ></div>
+        <div
+          class="kawaii-bubble-float pointer-events-none absolute -right-4 bottom-6 h-8 w-8 rounded-full border border-[var(--glass-rim)] bg-[var(--primary-soft)] shadow-[inset_0_2px_6px_var(--glass-inset)]"
+          style="animation-delay: 480ms"
+          aria-hidden="true"
+        ></div>
+
+        <div class="group relative h-52 w-52 rounded-full bg-[var(--avatar-ring)] p-2 shadow-[0_6px_14px_var(--shadow-soft),0_22px_48px_var(--shadow-hover)] ring-1 ring-[var(--glass-rim)] transition-transform duration-500 [transition-timing-function:var(--ease-poyon)] hover:-rotate-2 hover:scale-[1.03] sm:h-72 sm:w-72 sm:p-2.5 lg:h-80 lg:w-80">
+          <img
+            src="/logo.png"
+            alt="rxliuli avatar"
+            width="512"
+            height="512"
+            fetchpriority="high"
+            class="h-full w-full rounded-full object-cover"
+          />
         </div>
-        <div class="flex flex-col">
+      </div>
+    </div>
+  </section>
+
+  <!-- Band 2: Organic wave into elevated Tools surface -->
+  <section class="kawaii-wave-section bg-[var(--surface-band)] pt-8 pb-24 sm:pt-12 sm:pb-28">
+    <svg
+      class="kawaii-wave-svg"
+      viewBox="0 0 1440 104"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        fill="var(--surface-band-wave)"
+        opacity="0.55"
+        d="M0 50 C190 90 380 14 610 46 C840 78 1060 12 1260 44 C1350 58 1405 54 1440 42 V104 H0 Z"
+      />
+      <path
+        fill="var(--surface-band)"
+        d="M0 64 C210 22 410 86 670 52 C920 20 1130 88 1340 44 C1390 34 1420 36 1440 42 V104 H0 Z"
+      />
+    </svg>
+
+    <div class="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 sm:px-6">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div class="flex flex-col gap-2">
+          <h2 class="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Selected tools</h2>
+          <p class="text-[15px] text-subtle-foreground">Browser extensions, macOS apps, and tiny web utilities.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
           {
             kinds.map((kind) => (
               <a
                 href={`/project?type=${kind.slug}`}
-                class="flex items-center justify-between gap-3 border-t border-primary-foreground/20 py-2.5 text-[15px] font-medium hover:underline"
+                class="kawaii-pill inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[var(--surface-chip)] px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-[var(--primary-soft)] hover:text-primary sm:text-[13px]"
               >
                 <span>{kind.label}</span>
-                <span class="font-mono text-sm">{kind.count} →</span>
+                <span class="rounded-full bg-[var(--surface-pill)] px-1.5 py-0.5 font-mono text-[11px] text-primary">
+                  {kind.count}
+                </span>
               </a>
             ))
           }
         </div>
       </div>
 
-      <!-- 运行平台 -->
-      <div class:list={[tile, 'flex flex-col gap-3.5 px-6 py-5 sm:px-7 sm:py-6']}>
-        <span class="font-mono text-sm text-muted-foreground">runs on</span>
-        <div class="flex flex-wrap gap-2">
-          {platforms.map((it) => <span class="rounded-full bg-secondary px-3 py-1.5 text-[13px] font-medium">{it}</span>)}
-        </div>
+      <!-- Featured two projects styled like airy prints with real previews & icons -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-7">
+        {
+          featured.map((project, index) => (
+            <a
+              href={`/project/${project.slug}`}
+              data-project-link={project.slug}
+              class:list={[
+                'kawaii-card kawaii-card-interactive kawaii-reveal group flex min-w-0 flex-col gap-5 rounded-[26px] p-4 sm:p-5',
+                index % 2 === 0 ? 'lg:-rotate-[0.45deg] lg:hover:rotate-0' : 'lg:rotate-[0.45deg] lg:hover:rotate-0',
+              ]}
+            >
+              {project.previewImage && (
+                <div class="overflow-hidden rounded-[18px] bg-[var(--media-frame)]">
+                  <img
+                    src={project.previewImage}
+                    alt={project.title}
+                    loading="lazy"
+                    class="aspect-video w-full object-cover transition-transform duration-500 [transition-timing-function:var(--ease-silky)] group-hover:scale-[1.03]"
+                  />
+                </div>
+              )}
+              <div class="flex flex-1 flex-col gap-3 px-1 pb-1">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    {project.icon && (
+                      <img
+                        src={project.icon}
+                        alt=""
+                        width="40"
+                        height="40"
+                        loading="lazy"
+                        data-vt-icon
+                        class="h-10 w-10 shrink-0 rounded-2xl object-cover shadow-[0_4px_12px_var(--shadow-soft)] ring-2 ring-[var(--avatar-ring)] transition-transform duration-500 [transition-timing-function:var(--ease-poyon)] group-hover:-rotate-6 group-hover:scale-110"
+                      />
+                    )}
+                    <h3
+                      data-vt-title
+                      class="font-display text-2xl font-bold tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-[26px]"
+                    >
+                      {project.title}
+                    </h3>
+                  </div>
+                  <span class="shrink-0 rounded-full bg-[var(--primary-soft)] px-3 py-1 text-xs font-semibold text-primary">
+                    {getProjectKind(project.type).label.replace(/s$/, '').toLowerCase()}
+                  </span>
+                </div>
+                <p class="leading-relaxed text-subtle-foreground">{project.description}</p>
+                <span class="mt-auto pt-1 font-mono text-xs text-muted-foreground">{getPlatforms(project).join(' · ')}</span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+
+      <!-- More tools by kind -->
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {more.map((project) => <ProjectMiniCard project={project} />)}
+      </div>
+
+      <!-- Runs on strip -->
+      <div class="kawaii-dots flex flex-wrap items-center gap-2.5 rounded-[24px] px-5 py-4 sm:px-6 sm:py-5">
+        <span class="mr-1 font-display text-sm font-semibold text-muted-foreground">Runs on</span>
+        {
+          platforms.map((it) => (
+            <span class="rounded-full bg-[var(--surface-pill)] px-3 py-1 text-[13px] font-semibold text-foreground shadow-[0_2px_8px_var(--shadow-soft)]">
+              {it}
+            </span>
+          ))
+        }
       </div>
     </div>
 
-    <!-- 重点项目 -->
-    {
-      featured.map((project) => (
-        <a
-          href={`/project/${project.slug}`}
-          class:list={[tile, 'group flex min-w-0 flex-[1.4_1_340px] flex-col gap-5 p-6 transition-colors hover:border-border-strong sm:p-8']}
-        >
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <span class="rounded-lg border border-primary px-2.5 py-1 font-mono text-xs text-primary">
-              {getProjectKind(project.type).label.replace(/s$/, '').toLowerCase()}
-            </span>
-            <span class="font-mono text-sm text-muted-foreground">latest</span>
-          </div>
-          <div class="flex flex-col gap-2.5">
-            <h2 class="font-display text-3xl font-bold tracking-tight transition-colors group-hover:text-primary sm:text-4xl">
-              {project.title}
-            </h2>
-            <p class="leading-relaxed text-subtle-foreground">{project.description}</p>
-          </div>
-          <span class="mt-auto font-mono text-xs text-muted-foreground">{getPlatforms(project).join(' · ')}</span>
-        </a>
-      ))
-    }
+    <!-- Bottom organic wave back out to the sky backdrop -->
+    <svg
+      class="pointer-events-none absolute inset-x-0 top-[calc(100%-1px)] block h-[clamp(44px,7.5vw,96px)] w-full text-[var(--surface-band)]"
+      viewBox="0 0 1440 96"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        fill="currentColor"
+        d="M0 0 H1440 V36 C1260 82 1060 12 810 46 C560 80 340 16 140 52 C65 66 24 62 0 54 Z"
+      />
+    </svg>
+  </section>
 
-    <!-- 最新文章 -->
-    {
-      latestPost && (
-        <a
-          href={`/blog/${latestPost.slug}`}
-          class:list={[tile, 'group flex min-w-0 flex-[1_1_280px] flex-col justify-between gap-6 p-6 transition-colors hover:border-border-strong sm:p-7']}
-        >
-          <span class="font-mono text-sm text-muted-foreground">
-            latest post · {dayjs(latestPost.date).format('MMM D')}
-          </span>
-          <span class="font-display text-2xl leading-tight font-semibold">{latestPost.title}</span>
-          <span class="text-sm font-medium text-primary">Read →</span>
-        </a>
-      )
-    }
-
-    <!-- 各类型的最新项目 -->
-    {
-      more.map((project) => <ProjectMiniCard project={project} />)
-    }
-
-    <!-- 文章列表 -->
-    <section class:list={[tile, 'flex min-w-0 flex-[1_1_100%] flex-col gap-2 p-6 sm:p-8']}>
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-2">
-        <h2 class="font-display text-2xl font-semibold">Writing</h2>
-        <a href="/blog" class="text-sm font-medium text-primary hover:underline">All {posts.length} posts →</a>
+  <!-- Band 3: Writing -->
+  <section class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-24 sm:px-6 sm:pt-28">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="flex flex-col gap-1.5">
+        <h2 class="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Writing</h2>
+        <p class="text-[15px] text-subtle-foreground">Notes on building browser extensions, macOS apps, and the web.</p>
       </div>
+      <a
+        href="/blog"
+        class="kawaii-pill kawaii-glass inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-primary hover:bg-[var(--surface-pill-hover)]"
+      >
+        <span>All {posts.length} posts</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.25fr)]">
       {
-        recentPosts.map((post) => (
+        latestPost && (
           <a
-            href={`/blog/${post.slug}`}
-            class="flex items-baseline justify-between gap-4 border-t border-border py-3.5 transition-colors hover:text-primary sm:gap-6"
+            href={`/blog/${latestPost.slug}`}
+            data-post-link={latestPost.slug}
+            class="kawaii-glass kawaii-card-interactive kawaii-reveal group flex min-w-0 flex-col justify-between gap-6 rounded-[26px] p-6 sm:p-8"
           >
-            <span class="min-w-0 leading-snug">{post.title}</span>
-            <span class="shrink-0 font-mono text-xs whitespace-nowrap text-muted-foreground">
-              {dayjs(post.date).format('YYYY-MM-DD')}
+            <div class="flex items-center justify-between gap-3">
+              <span class="rounded-full bg-[var(--primary-soft)] px-3 py-1 text-xs font-semibold text-primary">Latest post</span>
+              <time class="font-mono text-xs text-muted-foreground" datetime={latestPost.date}>
+                {dayjs(latestPost.date).format('MMM D, YYYY')}
+              </time>
+            </div>
+            <div class="flex flex-col gap-3">
+              <h3
+                data-vt-title
+                class="font-display text-2xl leading-snug font-bold text-foreground transition-colors group-hover:text-primary sm:text-[28px]"
+              >
+                {latestPost.title}
+              </h3>
+              {latestPost.summary && (
+                <p class="line-clamp-3 text-[15px] leading-relaxed text-subtle-foreground">{latestPost.summary}</p>
+              )}
+            </div>
+            <span class="inline-flex items-center gap-1.5 font-display text-sm font-semibold text-primary">
+              <span>Read article</span>
+              <span aria-hidden="true" class="transition-transform duration-300 [transition-timing-function:var(--ease-poyon)] group-hover:translate-x-1">→</span>
             </span>
           </a>
-        ))
+        )
       }
-    </section>
-  </div>
+
+      <div class="kawaii-glass kawaii-reveal flex min-w-0 flex-col justify-center rounded-[26px] px-6 py-3 sm:px-8 sm:py-4">
+        {
+          recentPosts.map((post) => (
+            <a
+              href={`/blog/${post.slug}`}
+              data-post-link={post.slug}
+              class="group flex items-baseline justify-between gap-4 border-b border-border py-4 transition-colors last:border-b-0 hover:text-primary sm:gap-6"
+            >
+              <span class="flex min-w-0 items-baseline gap-3">
+                <span
+                  class="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary/55 transition-transform duration-300 [transition-timing-function:var(--ease-poyon)] group-hover:scale-150 group-hover:bg-primary"
+                  aria-hidden="true"
+                />
+                <span
+                  data-vt-title
+                  class="min-w-0 font-display text-[17px] leading-snug font-medium text-foreground transition-colors group-hover:text-primary"
+                >
+                  {post.title}
+                </span>
+              </span>
+              <time class="shrink-0 font-mono text-xs whitespace-nowrap text-muted-foreground" datetime={post.date}>
+                {dayjs(post.date).format('YYYY-MM-DD')}
+              </time>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
 </Layout>

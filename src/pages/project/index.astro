@@ -8,30 +8,32 @@ const kinds = countByKind(projects)
 const description = 'A collection of my work and side projects, including browser extensions, apps, and websites.'
 
 const filterClass =
-  'project-filter inline-flex min-h-10 items-center gap-2 rounded-xl border border-border px-3.5 py-2 text-sm font-medium transition-colors hover:border-border-strong aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:px-4'
+  'project-filter kawaii-pill inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-[var(--surface-pill)] px-4 py-2 text-sm font-semibold text-foreground shadow-[0_4px_14px_var(--shadow-soft)] hover:bg-[var(--surface-pill-hover)] aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-[0_8px_18px_var(--shadow-primary)]'
 ---
 
 <Layout title="Projects - rxliuli" description={description}>
-  <div class="py-10">
+  <div class="py-10 sm:py-12">
     <div class="mb-8 flex flex-col gap-2">
-      <h1 class="font-display text-4xl font-bold tracking-tight sm:text-5xl">Projects</h1>
-      <p class="text-subtle-foreground">A collection of my work and side projects.</p>
+      <h1 class="kawaii-sticker-title font-display text-4xl font-bold sm:text-5xl">Projects</h1>
+      <p class="text-base text-subtle-foreground">A collection of my work and side projects.</p>
     </div>
 
-    <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter by type">
+    <div class="mb-8 flex flex-wrap gap-2.5" role="group" aria-label="Filter by type">
       <button type="button" class={filterClass} data-kind="" aria-pressed="true">
-        All <span class="font-mono text-xs opacity-70">{projects.length}</span>
+        <span>All</span>
+        <span class="font-mono text-xs opacity-80">{projects.length}</span>
       </button>
       {
         kinds.map((kind) => (
           <button type="button" class={filterClass} data-kind={kind.slug} aria-pressed="false">
-            {kind.label} <span class="font-mono text-xs opacity-70">{kind.count}</span>
+            <span>{kind.label}</span>
+            <span class="font-mono text-xs opacity-80">{kind.count}</span>
           </button>
         ))
       }
     </div>
 
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
       {
         projects.map((project) => {
           const kind = getProjectKind(project.type)
@@ -39,22 +41,42 @@ const filterClass =
             <a
               href={`/project/${project.slug}`}
               data-kind={kind.slug}
-              class="project-card group flex min-w-0 flex-col overflow-hidden rounded-[20px] border border-border bg-card transition-colors hover:border-border-strong"
+              data-slug={project.slug}
+              data-project-link={project.slug}
+              class="project-card kawaii-card kawaii-card-interactive kawaii-reveal group flex min-w-0 flex-col overflow-hidden rounded-[24px] p-3.5"
             >
               {project.previewImage && (
-                <img
-                  src={project.previewImage}
-                  alt={project.title}
-                  loading="lazy"
-                  class="aspect-video w-full border-b border-border object-cover"
-                />
+                <div class="overflow-hidden rounded-[16px] bg-[var(--media-frame)]">
+                  <img
+                    src={project.previewImage}
+                    alt={project.title}
+                    loading="lazy"
+                    class="aspect-video w-full object-cover transition-transform duration-500 [transition-timing-function:var(--ease-silky)] group-hover:scale-[1.03]"
+                  />
+                </div>
               )}
-              <div class="flex flex-1 flex-col gap-3 p-5 sm:p-6">
-                <div class="flex items-start justify-between gap-2">
-                  <h2 class="min-w-0 font-display text-xl font-semibold transition-colors group-hover:text-primary">
-                    {project.title}
-                  </h2>
-                  <span class="shrink-0 rounded-md bg-secondary px-2 py-1 font-mono text-[11px] text-subtle-foreground">
+              <div class="flex flex-1 flex-col gap-3 px-2 pt-4 pb-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex min-w-0 items-center gap-2.5">
+                    {project.icon && (
+                      <img
+                        src={project.icon}
+                        alt=""
+                        width="32"
+                        height="32"
+                        loading="lazy"
+                        data-vt-icon
+                        class="h-8 w-8 shrink-0 rounded-xl object-cover shadow-[0_2px_8px_var(--shadow-soft)] ring-2 ring-[var(--avatar-ring)] transition-transform duration-500 [transition-timing-function:var(--ease-poyon)] group-hover:-rotate-6 group-hover:scale-110"
+                      />
+                    )}
+                    <h2
+                      data-vt-title
+                      class="min-w-0 truncate font-display text-xl font-semibold text-foreground transition-colors group-hover:text-primary"
+                    >
+                      {project.title}
+                    </h2>
+                  </div>
+                  <span class="shrink-0 rounded-full bg-[var(--surface-chip)] px-2.5 py-1 text-xs font-semibold text-subtle-foreground">
                     {kind.short}
                   </span>
                 </div>
@@ -69,33 +91,65 @@ const filterClass =
   </div>
 
   <script>
-    // 按类型筛选，状态同步到 ?type=，以便首页直接链接到某个分类
-    const buttons = document.querySelectorAll<HTMLButtonElement>('.project-filter')
-    const cards = document.querySelectorAll<HTMLElement>('.project-card')
-    const validKinds = new Set([...buttons].map((it) => it.dataset.kind))
+    const initProjectFilters = () => {
+      const buttons = document.querySelectorAll<HTMLButtonElement>('.project-filter')
+      const cards = document.querySelectorAll<HTMLElement>('.project-card')
+      if (buttons.length === 0) return
+      const validKinds = new Set([...buttons].map((it) => it.dataset.kind))
 
-    function apply(kind: string) {
-      buttons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.kind === kind)))
-      cards.forEach((card) => {
-        card.hidden = kind !== '' && card.dataset.kind !== kind
+      function apply(kind: string) {
+        buttons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.kind === kind)))
+        cards.forEach((card) => {
+          card.hidden = kind !== '' && card.dataset.kind !== kind
+        })
+      }
+
+      const initial = new URLSearchParams(location.search).get('type') ?? ''
+      apply(validKinds.has(initial) ? initial : '')
+
+      buttons.forEach((btn) => {
+        if (btn.dataset.bound) return
+        btn.dataset.bound = '1'
+        btn.addEventListener('click', () => {
+          const kind = btn.dataset.kind ?? ''
+          const update = () => {
+            apply(kind)
+            const url = new URL(location.href)
+            if (kind) {
+              url.searchParams.set('type', kind)
+            } else {
+              url.searchParams.delete('type')
+            }
+            history.replaceState(history.state, '', url)
+          }
+
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          const doc = document as Document & {
+            startViewTransition?: (cb: () => void) => { finished: Promise<void> }
+          }
+          if (reduced || document.visibilityState !== 'visible' || !doc.startViewTransition) {
+            update()
+            return
+          }
+          const root = document.documentElement
+          root.dataset.vt = 'filter'
+          cards.forEach((card) => {
+            const slug = card.dataset.slug
+            if (slug) card.style.viewTransitionName = `project-card-${slug}`
+          })
+          doc.startViewTransition(update)
+            .finished.catch(() => {})
+            .finally(() => {
+              delete root.dataset.vt
+              cards.forEach((card) => {
+                card.style.viewTransitionName = ''
+              })
+            })
+        })
       })
     }
 
-    const initial = new URLSearchParams(location.search).get('type') ?? ''
-    apply(validKinds.has(initial) ? initial : '')
-
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const kind = btn.dataset.kind ?? ''
-        apply(kind)
-        const url = new URL(location.href)
-        if (kind) {
-          url.searchParams.set('type', kind)
-        } else {
-          url.searchParams.delete('type')
-        }
-        history.replaceState(null, '', url)
-      })
-    })
+    initProjectFilters()
+    document.addEventListener('astro:page-load', initProjectFilters)
   </script>
 </Layout>
