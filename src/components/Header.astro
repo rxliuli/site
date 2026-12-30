@@ -10,30 +10,102 @@ const currentPath = Astro.url.pathname
 const isActive = (href: string) => (href === '/' ? currentPath === '/' : currentPath.startsWith(href))
 ---
 
-<header class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:gap-4 sm:px-6">
-  <a href="/" class="font-mono text-sm font-medium transition-colors hover:text-primary">
-    ~/rxliuli<span class="text-primary">_</span>
+<header
+  style="view-transition-name: site-header"
+  class="relative z-10 mx-auto flex w-full max-w-6xl flex-nowrap items-center justify-between gap-2 px-3.5 py-4 sm:gap-4 sm:px-6 sm:py-5"
+>
+  <a
+    href="/"
+    aria-label="rxliuli home"
+    class="kawaii-pill kawaii-glass inline-flex shrink-0 items-center gap-2.5 rounded-full p-1 sm:py-1.5 sm:pr-4 sm:pl-1.5"
+  >
+    <img
+      src="/logo96.jpg"
+      alt=""
+      width="32"
+      height="32"
+      class="h-8 w-8 rounded-full object-cover ring-2 ring-[var(--avatar-ring)]"
+    />
+    <span class="hidden font-display text-base font-semibold tracking-tight text-foreground sm:inline">rxliuli</span>
   </a>
 
-  <nav
-    aria-label="Primary"
-    class="flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1 text-[13px] font-medium sm:text-sm"
-  >
-    {
-      navigation.map((item) => (
-        <a
-          href={item.href}
-          {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-          aria-current={!item.external && isActive(item.href) ? 'page' : undefined}
-          class:list={[
-            'rounded-lg px-2.5 py-2 whitespace-nowrap transition-colors hover:text-primary sm:px-3.5',
-            !item.external && isActive(item.href) && 'bg-border',
-          ]}
+  <div class="flex min-w-0 items-center gap-1.5 sm:gap-2">
+    <nav
+      aria-label="Primary"
+      class="kawaii-glass flex flex-nowrap items-center gap-0.5 rounded-full p-1 text-[13px] font-semibold sm:gap-1 sm:p-1.5 sm:text-sm"
+    >
+      {
+        navigation.map((item) => {
+          const active = !item.external && isActive(item.href)
+          return (
+            <a
+              href={item.href}
+              {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'inline-flex min-h-8 items-center rounded-full px-2.5 py-1 whitespace-nowrap transition-colors sm:min-h-9 sm:px-4 sm:py-1.5',
+                active
+                  ? 'bg-primary text-primary-foreground shadow-[0_4px_12px_var(--shadow-primary)]'
+                  : 'text-foreground/85 hover:bg-[var(--surface-pill-hover)] hover:text-primary',
+              ]}
+            >
+              {item.name}
+              {item.external && (
+                <svg
+                  class="ml-0.5 h-3 w-3 opacity-75 sm:ml-1 sm:h-3.5 sm:w-3.5"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 11 11 5M6.5 5H11v4.5" />
+                </svg>
+              )}
+            </a>
+          )
+        })
+      }
+    </nav>
+
+    <button
+      type="button"
+      data-theme-toggle
+      class="kawaii-pill kawaii-glass inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground hover:bg-[var(--surface-pill-hover)] hover:text-primary sm:h-11 sm:w-11"
+    >
+      <span class="theme-toggle-to-dark items-center justify-center">
+        <svg
+          class="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
         >
-          {item.name}
-          {item.external && ' ↗'}
-        </a>
-      ))
-    }
-  </nav>
+          <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
+        </svg>
+        <span class="sr-only">Switch to dark theme</span>
+      </span>
+      <span class="theme-toggle-to-light items-center justify-center">
+        <svg
+          class="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
+        </svg>
+        <span class="sr-only">Switch to light theme</span>
+      </span>
+    </button>
+  </div>
 </header>

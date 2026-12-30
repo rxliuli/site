@@ -7,23 +7,42 @@ interface Props {
 }
 
 const { project } = Astro.props
+const kind = getProjectKind(project.type)
 ---
 
 <a
   href={`/project/${project.slug}`}
-  class="group flex min-w-0 flex-[1_1_240px] flex-col gap-3.5 rounded-[20px] border border-border bg-card p-5 transition-colors hover:border-border-strong sm:p-6"
+  data-project-link={project.slug}
+  class="kawaii-card kawaii-card-interactive kawaii-reveal group flex min-w-0 flex-col gap-3.5 rounded-[22px] p-5 sm:p-6"
 >
   <div class="flex items-center justify-between gap-2">
-    <span
-      class="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary font-mono text-sm font-medium text-primary"
-    >
-      {getMonogram(project.title)}
-    </span>
-    <span class="rounded-md bg-secondary px-2 py-1 font-mono text-[11px] text-subtle-foreground">
-      {getProjectKind(project.type).short}
+    {
+      project.icon ? (
+        <img
+          src={project.icon}
+          alt=""
+          width="44"
+          height="44"
+          loading="lazy"
+          data-vt-icon
+          class="h-11 w-11 rounded-2xl object-cover shadow-[0_4px_12px_var(--shadow-soft)] ring-2 ring-[var(--avatar-ring)] transition-transform duration-500 [transition-timing-function:var(--ease-poyon)] group-hover:-rotate-6 group-hover:scale-110"
+        />
+      ) : (
+        <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--primary-soft)] font-display text-sm font-semibold text-primary">
+          {getMonogram(project.title)}
+        </span>
+      )
+    }
+    <span class="rounded-full bg-[var(--surface-chip)] px-2.5 py-1 text-xs font-semibold text-subtle-foreground">
+      {kind.short}
     </span>
   </div>
-  <span class="font-display text-xl font-semibold transition-colors group-hover:text-primary">{project.title}</span>
+  <span
+    data-vt-title
+    class="font-display text-xl font-semibold text-foreground transition-colors group-hover:text-primary"
+  >
+    {project.title}
+  </span>
   <span class="line-clamp-3 text-sm leading-relaxed text-subtle-foreground">{project.description}</span>
-  <span class="mt-auto font-mono text-xs text-muted-foreground">{getPlatforms(project).join(' · ')}</span>
+  <span class="mt-auto pt-1 font-mono text-xs text-muted-foreground">{getPlatforms(project).join(' · ')}</span>
 </a>

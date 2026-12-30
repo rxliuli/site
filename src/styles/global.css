@@ -3,74 +3,160 @@
 @plugin "tailwindcss-animate";
 @plugin "tailwindcss-github-markdown";
 
-.prose a {
-  @apply text-primary underline;
-}
+/*
+ * Direction (kawaii-design · Day & Night):
+ * Day   : Sunlit ribbon & frosted glass — pale blush-rose, sunlit cream, sky-lavender with white light pools, warm cocoa ink #3e2e2b, rose accent #c8587b
+ * Night : Starlight plum-cocoa room — deep warm plum #1b141e, dusty rose & moonlight nebula glow, dark frosted plum glass, ivory-blush ink #fcf3f6, soft sakura accent #f295b4
+ */
 
-.prose a:hover {
-  @apply text-primary/90;
-}
+:root {
+  color-scheme: light dark;
 
-.prose {
-  @apply bg-background;
-}
+  --bg-light: #fdf7fa;
+  --bg-dark: #1b141e;
+  --fg-light: #3e2e2b;
+  --fg-dark: #fcf3f6;
+  --subtle-light: #5f4b46;
+  --subtle-dark: #d7c2cc;
+  --muted-light: #76605b;
+  --muted-dark: #b59da8;
 
-/* 标题锚链接样式 */
-.prose .heading-link {
-  @apply text-foreground no-underline;
-  position: relative;
-}
+  --primary-light: #c8587b;
+  --primary-dark: #f295b4;
+  --primary-hover-light: #b24668;
+  --primary-hover-dark: #f7adc6;
+  --primary-fg-light: #ffffff;
+  --primary-fg-dark: #2b1420;
+  --primary-soft-light: #fae0e9;
+  --primary-soft-dark: rgba(242, 149, 180, 0.2);
 
-.prose .heading-link:hover {
-  @apply text-foreground;
-}
+  --surface-band-light: #fffdfb;
+  --surface-band-dark: #241b28;
+  --surface-band-wave-light: #f7d6e4;
+  --surface-band-wave-dark: #4b2f45;
 
-@media (hover: hover) and (min-width: 768px) {
-  .prose :is(h1, h2, h3, h4, h5, h6):hover .heading-link::before {
-    content: '#';
-    position: absolute;
-    left: -1.5rem;
-    opacity: 0.5;
-    @apply text-primary;
+  --surface-footer-light: #ffffff;
+  --surface-footer-dark: #140e17;
+  --surface-footer-wave-light: #f6d2e1;
+  --surface-footer-wave-dark: #462c42;
+
+  --surface-chip-light: #f8edf1;
+  --surface-chip-dark: rgba(244, 166, 194, 0.13);
+  --surface-pill-light: rgba(255, 255, 255, 0.84);
+  --surface-pill-dark: rgba(50, 37, 56, 0.82);
+  --surface-pill-hover-light: #ffffff;
+  --surface-pill-hover-dark: rgba(65, 48, 72, 0.96);
+
+  --surface-code-light: #fbf5f7;
+  --surface-code-dark: #17111b;
+  --surface-inline-code-light: #f9edf1;
+  --surface-inline-code-dark: rgba(242, 149, 180, 0.16);
+  --inline-code-fg-light: #8f3554;
+  --inline-code-fg-dark: #f9bfd2;
+
+  --glass-bg-light: rgba(255, 255, 255, 0.7);
+  --glass-bg-dark: rgba(45, 34, 50, 0.74);
+  --glass-bg-solid-light: rgba(255, 255, 255, 0.86);
+  --glass-bg-solid-dark: rgba(45, 34, 50, 0.92);
+  --glass-rim-light: rgba(255, 255, 255, 0.9);
+  --glass-rim-dark: rgba(255, 224, 238, 0.14);
+  --glass-inset-light: rgba(255, 255, 255, 0.95);
+  --glass-inset-dark: rgba(255, 232, 244, 0.11);
+
+  --card-bg-light: rgba(255, 255, 255, 0.88);
+  --card-bg-dark: rgba(49, 37, 54, 0.84);
+  --card-hover-light: rgba(255, 255, 255, 0.97);
+  --card-hover-dark: rgba(60, 45, 67, 0.94);
+
+  --border-light: rgba(200, 142, 160, 0.22);
+  --border-dark: rgba(244, 178, 202, 0.16);
+  --border-strong-light: rgba(200, 120, 146, 0.38);
+  --border-strong-dark: rgba(244, 178, 202, 0.3);
+
+  --shadow-soft-light: rgba(118, 76, 92, 0.08);
+  --shadow-soft-dark: rgba(8, 4, 12, 0.36);
+  --shadow-hover-light: rgba(118, 76, 92, 0.14);
+  --shadow-hover-dark: rgba(6, 3, 10, 0.5);
+  --shadow-primary-light: rgba(200, 88, 123, 0.26);
+  --shadow-primary-dark: rgba(242, 149, 180, 0.26);
+
+  --sticker-fg-light: #543942;
+  --sticker-fg-dark: #fff3f7;
+  --sticker-stroke-light: #ffffff;
+  --sticker-stroke-dark: #3f2639;
+  --ribbon-fill-light: #ffffff;
+  --ribbon-fill-dark: #362236;
+  --avatar-ring-light: #ffffff;
+  --avatar-ring-dark: #f7e9ef;
+  --media-frame-light: #faf2f5;
+  --media-frame-dark: #1d1521;
+  --dots-surface-light: #fdf7fa;
+  --dots-surface-dark: #1e1622;
+  --bubble-tail-light: rgba(255, 255, 255, 0.84);
+  --bubble-tail-dark: rgba(45, 34, 50, 0.84);
+
+  /* Resolved semantic tokens (light-dark() adapts automatically to color-scheme) */
+  --background: light-dark(var(--bg-light), var(--bg-dark));
+  --foreground: light-dark(var(--fg-light), var(--fg-dark));
+  --subtle-foreground: light-dark(var(--subtle-light), var(--subtle-dark));
+  --muted-foreground: light-dark(var(--muted-light), var(--muted-dark));
+  --primary: light-dark(var(--primary-light), var(--primary-dark));
+  --primary-hover: light-dark(var(--primary-hover-light), var(--primary-hover-dark));
+  --primary-foreground: light-dark(var(--primary-fg-light), var(--primary-fg-dark));
+  --primary-soft: light-dark(var(--primary-soft-light), var(--primary-soft-dark));
+  --card: light-dark(var(--card-bg-light), var(--card-bg-dark));
+  --card-foreground: var(--foreground);
+  --secondary: light-dark(var(--surface-chip-light), var(--surface-chip-dark));
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --border: light-dark(var(--border-light), var(--border-dark));
+  --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+  --ring: var(--primary);
+
+  --surface-band: light-dark(var(--surface-band-light), var(--surface-band-dark));
+  --surface-band-wave: light-dark(var(--surface-band-wave-light), var(--surface-band-wave-dark));
+  --surface-footer: light-dark(var(--surface-footer-light), var(--surface-footer-dark));
+  --surface-footer-wave: light-dark(var(--surface-footer-wave-light), var(--surface-footer-wave-dark));
+  --surface-chip: light-dark(var(--surface-chip-light), var(--surface-chip-dark));
+  --surface-pill: light-dark(var(--surface-pill-light), var(--surface-pill-dark));
+  --surface-pill-hover: light-dark(var(--surface-pill-hover-light), var(--surface-pill-hover-dark));
+  --surface-code: light-dark(var(--surface-code-light), var(--surface-code-dark));
+  --surface-inline-code: light-dark(var(--surface-inline-code-light), var(--surface-inline-code-dark));
+  --inline-code-fg: light-dark(var(--inline-code-fg-light), var(--inline-code-fg-dark));
+  --glass-bg: light-dark(var(--glass-bg-light), var(--glass-bg-dark));
+  --glass-bg-solid: light-dark(var(--glass-bg-solid-light), var(--glass-bg-solid-dark));
+  --glass-rim: light-dark(var(--glass-rim-light), var(--glass-rim-dark));
+  --glass-inset: light-dark(var(--glass-inset-light), var(--glass-inset-dark));
+  --card-hover: light-dark(var(--card-hover-light), var(--card-hover-dark));
+  --shadow-soft: light-dark(var(--shadow-soft-light), var(--shadow-soft-dark));
+  --shadow-hover: light-dark(var(--shadow-hover-light), var(--shadow-hover-dark));
+  --shadow-primary: light-dark(var(--shadow-primary-light), var(--shadow-primary-dark));
+  --sticker-fg: light-dark(var(--sticker-fg-light), var(--sticker-fg-dark));
+  --sticker-stroke: light-dark(var(--sticker-stroke-light), var(--sticker-stroke-dark));
+  --ribbon-fill: light-dark(var(--ribbon-fill-light), var(--ribbon-fill-dark));
+  --avatar-ring: light-dark(var(--avatar-ring-light), var(--avatar-ring-dark));
+  --media-frame: light-dark(var(--media-frame-light), var(--media-frame-dark));
+  --dots-surface: light-dark(var(--dots-surface-light), var(--dots-surface-dark));
+  --bubble-tail: light-dark(var(--bubble-tail-light), var(--bubble-tail-dark));
+
+  --ease-poyon: cubic-bezier(0.2, 1.65, 0.47, 0.76);
+  --ease-silky: cubic-bezier(0.71, 0, 0.23, 0.99);
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  accent-color: var(--primary);
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
   }
 }
 
-@custom-variant dark (&:is(.dark *));
-
-body {
-  @apply m-0 font-sans;
-  overflow-wrap: break-word;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-code {
-  font-family: var(--font-mono);
-}
-
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Nunito', 'Hiragino Maru Gothic ProN', 'PingFang SC', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Fredoka', 'Hiragino Maru Gothic ProN', 'PingFang SC', 'Nunito', ui-rounded, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
-}
-
-/* 站点只有深色主题 */
-:root {
-  color-scheme: dark;
-  --background: #0d0e11;
-  --foreground: #ececee;
-  --card: #17181d;
-  --card-foreground: #ececee;
-  --primary: #c6f432;
-  --primary-foreground: #0d0e11;
-  --secondary: #22232a;
-  --secondary-foreground: #ececee;
-  --muted: #22232a;
-  --muted-foreground: #9a9ba3;
-  --subtle-foreground: #b4b5bc;
-  --border: #26272e;
-  --border-strong: #33343c;
-  --ring: #c6f432;
 }
 
 @theme inline {
@@ -92,25 +178,518 @@ code {
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
+
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply m-0 font-sans font-medium;
+    color: var(--foreground);
+    background-color: var(--background);
+    line-height: 1.65;
+    letter-spacing: 0.01em;
+    overflow-wrap: break-word;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2.5px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 10px;
   }
 }
-.astro-code,
-.astro-code span {
+
+code {
+  font-family: var(--font-mono);
+}
+
+/* Day & Night pastel sky backdrop */
+.kawaii-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.kawaii-shell::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(48% 38% at 14% 16%, rgba(249, 212, 226, 0.72) 0%, rgba(249, 212, 226, 0.28) 42%, transparent 74%),
+    radial-gradient(44% 36% at 84% 18%, rgba(252, 236, 206, 0.78) 0%, rgba(252, 236, 206, 0.3) 44%, transparent 76%),
+    radial-gradient(42% 34% at 48% 36%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.35) 45%, transparent 75%),
+    radial-gradient(46% 38% at 88% 68%, rgba(220, 234, 254, 0.66) 0%, rgba(220, 234, 254, 0.24) 44%, transparent 76%),
+    radial-gradient(44% 36% at 12% 76%, rgba(235, 224, 252, 0.62) 0%, rgba(235, 224, 252, 0.22) 44%, transparent 76%),
+    radial-gradient(38% 32% at 54% 82%, rgba(255, 255, 255, 0.85) 0%, transparent 72%),
+    #fdf7fa;
+}
+
+.kawaii-shell::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 12% 22%, rgba(255, 255, 255, 0.95) 0 2px, transparent 2.8px),
+    radial-gradient(circle at 87% 15%, rgba(255, 255, 255, 0.95) 0 2.5px, transparent 3.4px),
+    radial-gradient(circle at 92% 58%, rgba(255, 255, 255, 0.9) 0 2px, transparent 2.8px),
+    radial-gradient(circle at 7% 68%, rgba(255, 255, 255, 0.9) 0 2.2px, transparent 3px),
+    radial-gradient(circle at 49% 8%, rgba(255, 255, 255, 0.85) 0 1.8px, transparent 2.6px);
+}
+
+/* Night-sky backdrop & non-color dark branches: follows OS dark unless explicitly pinned to light, OR when explicitly pinned to dark */
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .kawaii-shell::before {
+    background:
+      radial-gradient(48% 38% at 15% 16%, rgba(182, 88, 130, 0.28) 0%, rgba(182, 88, 130, 0.1) 44%, transparent 76%),
+      radial-gradient(44% 36% at 84% 18%, rgba(224, 178, 124, 0.17) 0%, rgba(224, 178, 124, 0.06) 44%, transparent 76%),
+      radial-gradient(44% 36% at 88% 68%, rgba(104, 148, 212, 0.2) 0%, rgba(104, 148, 212, 0.07) 44%, transparent 76%),
+      radial-gradient(46% 38% at 14% 76%, rgba(142, 114, 206, 0.24) 0%, rgba(142, 114, 206, 0.08) 44%, transparent 76%),
+      radial-gradient(36% 30% at 50% 42%, rgba(255, 228, 240, 0.06) 0%, transparent 72%),
+      #1b141e;
+  }
+
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .kawaii-shell::after {
+    background-image:
+      radial-gradient(circle at 12% 22%, rgba(255, 236, 216, 0.7) 0 1.8px, transparent 2.8px),
+      radial-gradient(circle at 87% 15%, rgba(255, 218, 234, 0.75) 0 2px, transparent 3.2px),
+      radial-gradient(circle at 92% 58%, rgba(218, 232, 255, 0.65) 0 1.6px, transparent 2.6px),
+      radial-gradient(circle at 7% 68%, rgba(255, 236, 216, 0.65) 0 1.8px, transparent 2.8px),
+      radial-gradient(circle at 49% 8%, rgba(255, 218, 234, 0.65) 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 68% 36%, rgba(255, 244, 230, 0.55) 0 1.4px, transparent 2.2px);
+  }
+
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .kawaii-star-mat {
+    background: linear-gradient(135deg, rgba(246, 206, 166, 0.26), rgba(242, 149, 180, 0.22), rgba(154, 174, 236, 0.22));
+  }
+
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .astro-code,
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .astro-code span {
+    color: var(--shiki-dark) !important;
+    font-style: var(--shiki-dark-font-style) !important;
+    font-weight: var(--shiki-dark-font-weight) !important;
+    text-decoration: var(--shiki-dark-text-decoration) !important;
+  }
+
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .theme-toggle-to-dark {
+    display: none;
+  }
+
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .theme-toggle-to-light {
+    display: inline-flex;
+  }
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) .kawaii-shell::before {
+  background:
+    radial-gradient(48% 38% at 15% 16%, rgba(182, 88, 130, 0.28) 0%, rgba(182, 88, 130, 0.1) 44%, transparent 76%),
+    radial-gradient(44% 36% at 84% 18%, rgba(224, 178, 124, 0.17) 0%, rgba(224, 178, 124, 0.06) 44%, transparent 76%),
+    radial-gradient(44% 36% at 88% 68%, rgba(104, 148, 212, 0.2) 0%, rgba(104, 148, 212, 0.07) 44%, transparent 76%),
+    radial-gradient(46% 38% at 14% 76%, rgba(142, 114, 206, 0.24) 0%, rgba(142, 114, 206, 0.08) 44%, transparent 76%),
+    radial-gradient(36% 30% at 50% 42%, rgba(255, 228, 240, 0.06) 0%, transparent 72%),
+    #1b141e;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) .kawaii-shell::after {
+  background-image:
+    radial-gradient(circle at 12% 22%, rgba(255, 236, 216, 0.7) 0 1.8px, transparent 2.8px),
+    radial-gradient(circle at 87% 15%, rgba(255, 218, 234, 0.75) 0 2px, transparent 3.2px),
+    radial-gradient(circle at 92% 58%, rgba(218, 232, 255, 0.65) 0 1.6px, transparent 2.6px),
+    radial-gradient(circle at 7% 68%, rgba(255, 236, 216, 0.65) 0 1.8px, transparent 2.8px),
+    radial-gradient(circle at 49% 8%, rgba(255, 218, 234, 0.65) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 68% 36%, rgba(255, 244, 230, 0.55) 0 1.4px, transparent 2.2px);
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) .kawaii-star-mat {
+  background: linear-gradient(135deg, rgba(246, 206, 166, 0.26), rgba(242, 149, 180, 0.22), rgba(154, 174, 236, 0.22));
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) .astro-code,
+:root:has(> head > meta[name='color-scheme'][content='dark']) .astro-code span {
   color: var(--shiki-dark) !important;
-  background-color: var(--shiki-dark-bg) !important;
   font-style: var(--shiki-dark-font-style) !important;
   font-weight: var(--shiki-dark-font-weight) !important;
   text-decoration: var(--shiki-dark-text-decoration) !important;
 }
 
-/* Code block copy button */
+.theme-toggle-to-dark {
+  display: inline-flex;
+}
+
+.theme-toggle-to-light {
+  display: none;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) .theme-toggle-to-dark {
+  display: none;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) .theme-toggle-to-light {
+  display: inline-flex;
+}
+
+/* Soft circular mat behind the hero star */
+.kawaii-star-mat {
+  background: linear-gradient(135deg, rgba(255, 243, 220, 0.88), rgba(252, 228, 238, 0.72), rgba(227, 239, 253, 0.76));
+}
+
+/* Frosted glass card: translucent luminous fill without heavy per-card backdrop-filter GPU readback on mobile */
+.kawaii-glass {
+  background: var(--glass-bg-solid);
+  border: 1px solid var(--glass-rim);
+  box-shadow:
+    inset 0 1px 0 var(--glass-inset),
+    0 10px 28px var(--shadow-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  @supports (backdrop-filter: blur(12px)) {
+    .kawaii-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px) saturate(1.25);
+      -webkit-backdrop-filter: blur(12px) saturate(1.25);
+    }
+  }
+}
+
+.kawaii-card {
+  background: var(--card);
+  border: 1px solid var(--glass-rim);
+  box-shadow:
+    inset 0 1px 0 var(--glass-inset),
+    0 8px 24px var(--shadow-soft);
+  transition:
+    transform 460ms var(--ease-poyon),
+    box-shadow 280ms var(--ease-soft),
+    background-color 220ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kawaii-card-interactive:hover {
+    transform: translateY(-5px);
+    background: var(--card-hover);
+    box-shadow:
+      inset 0 1px 0 var(--glass-inset),
+      0 16px 34px var(--shadow-hover);
+  }
+}
+
+.kawaii-card-interactive:active {
+  transform: translateY(0) scale(0.99);
+  transition-duration: 120ms;
+}
+
+.kawaii-pill {
+  transition:
+    transform 440ms var(--ease-poyon),
+    box-shadow 240ms var(--ease-soft),
+    background-color 200ms ease-out,
+    color 200ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kawaii-pill:hover {
+    transform: translateY(-2.5px) scale(1.02);
+    box-shadow: 0 10px 22px var(--shadow-hover);
+  }
+}
+
+.kawaii-pill:active {
+  transform: translateY(0) scale(0.96);
+  transition-duration: 110ms;
+}
+
+/* Sticker-style display title (text-shadow avoids extra GPU filter pass on mobile) */
+.kawaii-sticker-title {
+  color: var(--sticker-fg);
+  letter-spacing: 0.015em;
+  -webkit-text-stroke: 0.14em var(--sticker-stroke);
+  paint-order: stroke fill;
+  text-shadow: 0 6px 14px var(--shadow-hover);
+}
+
+/* Cross-document & same-document View Transitions */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*) {
+    animation-duration: 300ms;
+    animation-timing-function: var(--ease-soft);
+  }
+
+  /* Slow-start fade-out + fast-start fade-in prevents any dark dimming hole mid-transition */
+  ::view-transition-old(root) {
+    animation: kawaii-vt-out 180ms ease-in both;
+  }
+
+  ::view-transition-new(root) {
+    animation:
+      kawaii-vt-fade-in 200ms ease-out both,
+      kawaii-vt-slide-in 280ms var(--ease-soft) both;
+  }
+
+  @keyframes kawaii-vt-out {
+    from {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      opacity: 0;
+      transform: translate3d(0, -4px, 0);
+    }
+  }
+
+  @keyframes kawaii-vt-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes kawaii-vt-slide-in {
+    from {
+      transform: translate3d(0, 8px, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  /* Theme-toggle circular ripple reveal from the sun/moon button */
+  :root[data-vt='theme']::view-transition-old(root) {
+    animation: none;
+    z-index: 1;
+  }
+
+  :root[data-vt='theme']::view-transition-new(root) {
+    animation: kawaii-theme-ripple 480ms var(--ease-silky) both;
+    z-index: 2;
+  }
+
+  :root[data-vt='theme']::view-transition-group(site-header) {
+    animation: none;
+  }
+
+  @keyframes kawaii-theme-ripple {
+    from {
+      clip-path: circle(0px at var(--vt-x, 90%) var(--vt-y, 40px));
+    }
+    to {
+      clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 90%) var(--vt-y, 40px));
+    }
+  }
+
+  /* Smooth card filter reflow */
+  :root[data-vt='filter']::view-transition-old(root),
+  :root[data-vt='filter']::view-transition-new(root) {
+    animation-duration: 220ms;
+  }
+
+  /* Choreographed hero entrance: initial cold visit only (never double-animates during ClientRouter SPA transitions) */
+  :root:not([data-spa-nav='1']) .kawaii-enter {
+    animation: kawaii-fade-rise 620ms var(--ease-silky) var(--enter-delay, 0ms) both;
+  }
+
+  @keyframes kawaii-fade-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .kawaii-ribbon-enter {
+    transform-origin: 50% 60%;
+    transition: transform 480ms var(--ease-poyon);
+  }
+
+  :root:not([data-spa-nav='1']) .kawaii-ribbon-enter {
+    animation: kawaii-ribbon-pop 600ms var(--ease-poyon) 170ms both;
+  }
+
+  .kawaii-title-wrap:hover .kawaii-ribbon-enter {
+    transform: rotate(24deg) scale(1.12);
+  }
+
+  @keyframes kawaii-ribbon-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.45) rotate(-14deg);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(14deg) scale(1);
+    }
+  }
+
+  :root:not([data-spa-nav='1']) .kawaii-star-enter {
+    animation: kawaii-star-in 640ms ease-out both;
+    animation: kawaii-star-in 760ms linear(0, 0.36 14%, 1.07 42%, 0.98 66%, 1.01 84%, 1) 60ms both;
+    transform-origin: 50% 85%;
+  }
+
+  @keyframes kawaii-star-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  :root:not([data-spa-nav='1']) .kawaii-bubble-float {
+    animation: kawaii-bubble-bob 2.2s ease-in-out 200ms 2 alternate;
+  }
+
+  @keyframes kawaii-bubble-bob {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(0, -7px, 0);
+    }
+  }
+
+  /* Scroll-driven entry reveals on desktop pointer devices only (keeps mobile Safari 41-card grids silky smooth) */
+  @media (hover: hover) and (pointer: fine) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      @keyframes kawaii-scroll-in {
+        from {
+          opacity: 0;
+          transform: translate3d(0, 16px, 0);
+        }
+        to {
+          opacity: 1;
+          transform: translate3d(0, 0, 0);
+        }
+      }
+
+      .kawaii-reveal {
+        animation: kawaii-scroll-in auto linear backwards;
+        animation-timeline: view(block);
+        animation-range: entry 0% entry 24%;
+      }
+    }
+  }
+}
+
+/* Organic wave seam between fills */
+.kawaii-wave-section {
+  position: relative;
+}
+
+.kawaii-wave-svg {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: calc(100% - 1px);
+  width: 100%;
+  height: clamp(44px, 7.5vw, 104px);
+  pointer-events: none;
+  display: block;
+}
+
+.kawaii-dots {
+  background-color: var(--dots-surface);
+  background-image: radial-gradient(circle, rgba(224, 128, 162, 0.14) 1.2px, transparent 1.6px);
+  background-size: 24px 24px;
+}
+
+/* Prose / Markdown styling tailored to both light & dark kawaii reading sheets */
+.prose {
+  color-scheme: inherit !important;
+  background-color: transparent;
+  color: var(--foreground);
+  --fgColor-default: var(--foreground);
+  --fgColor-muted: var(--muted-foreground);
+  --fgColor-accent: var(--primary);
+  --bgColor-default: transparent;
+  --bgColor-muted: var(--surface-code);
+  --borderColor-default: var(--border-strong);
+  --borderColor-muted: var(--border);
+}
+
+.prose a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1.5px;
+}
+
+.prose a:hover {
+  color: var(--primary-hover);
+  text-decoration-thickness: 2px;
+}
+
+.prose .heading-link {
+  color: var(--foreground);
+  text-decoration: none;
+  position: relative;
+}
+
+.prose .heading-link:hover {
+  color: var(--primary);
+}
+
+@media (hover: hover) and (min-width: 768px) {
+  .prose :is(h1, h2, h3, h4, h5, h6):hover .heading-link::before {
+    content: '#';
+    position: absolute;
+    left: -1.4rem;
+    opacity: 0.55;
+    color: var(--primary);
+  }
+}
+
+/* Shiki dual theme: light default, overridden to --shiki-dark in dark branches above */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light) !important;
+  background-color: transparent !important;
+  font-style: var(--shiki-light-font-style) !important;
+  font-weight: var(--shiki-light-font-weight) !important;
+  text-decoration: var(--shiki-light-text-decoration) !important;
+}
+
+.prose pre,
+.code-block-wrapper pre {
+  background-color: var(--surface-code) !important;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overscroll-behavior-x: contain;
+}
+
 .code-block-wrapper {
   position: relative;
-  margin: 1rem 0;
+  margin: 1.25rem 0;
 }
 
 .code-block-wrapper pre {
@@ -119,21 +698,29 @@ code {
 
 .copy-button {
   position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  padding: 0.5rem;
-  border-radius: 0.5rem;
-  background-color: var(--secondary);
+  top: 0.55rem;
+  right: 0.55rem;
+  padding: 0.45rem;
+  border-radius: 10px;
+  background-color: var(--surface-pill);
   border: 1px solid var(--border-strong);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    transform 150ms ease-out,
+    border-color 150ms ease-out,
+    background-color 150ms ease-out;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .copy-button:hover {
-  border-color: var(--muted-foreground);
+  border-color: var(--primary);
+  background-color: var(--surface-pill-hover);
+}
+
+.copy-button:active {
+  transform: scale(0.95);
 }
 
 .copy-button svg {
@@ -154,18 +741,6 @@ code {
   display: none;
 }
 
-/* 让 GitHub markdown 的深色变量贴合站点配色 */
-.prose.prose-invert {
-  --fgColor-default: var(--foreground);
-  --fgColor-muted: var(--muted-foreground);
-  --fgColor-accent: var(--primary);
-  --bgColor-default: var(--background);
-  --bgColor-muted: var(--card);
-  --borderColor-default: var(--border-strong);
-  --borderColor-muted: var(--border);
-}
-
-/* Tailwind preflight 清掉了列表符号，markdown 插件没有补回来 */
 .prose ul {
   list-style: disc;
 }
@@ -177,9 +752,16 @@ code {
 .prose :is(h1, h2, h3, h4) {
   font-family: var(--font-display);
   letter-spacing: -0.01em;
+  color: var(--foreground);
 }
 
-/* 防止正文中的长链接、行内代码与内嵌媒体撑破移动端视口 */
+.prose :not(pre) > code {
+  background-color: var(--surface-inline-code);
+  color: var(--inline-code-fg);
+  border-radius: 6px;
+  padding: 0.12em 0.4em;
+}
+
 :where(.prose a, .prose :not(pre) > code) {
   overflow-wrap: anywhere;
 }
@@ -187,14 +769,12 @@ code {
 .prose :is(img, video) {
   max-width: 100%;
   height: auto;
+  border-radius: 16px;
 }
 
 .prose iframe {
   max-width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
-}
-
-.prose pre {
-  overscroll-behavior-x: contain;
+  border-radius: 16px;
 }

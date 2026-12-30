@@ -2,6 +2,7 @@
 import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
 import stylesUrl from '../styles/global.css?url'
+import { ClientRouter } from 'astro:transitions'
 import { SEO } from 'astro-seo'
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
   type?: 'website' | 'article'
   canonical?: string
   twitterCard?: 'summary' | 'summary_large_image'
+  fullWidth?: boolean
 }
 
 const {
@@ -20,6 +22,7 @@ const {
   type = 'website',
   canonical,
   twitterCard = 'summary_large_image',
+  fullWidth = false,
 } = Astro.props
 
 const siteUrl = 'https://rxliuli.com'
@@ -29,17 +32,27 @@ const pageUrl = canonical || `${siteUrl}${Astro.url.pathname}`
 ---
 
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0d0e11" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        const stored = localStorage.getItem('color-scheme')
+        if (stored === 'light' || stored === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = stored
+        }
+      } catch {}
+    </script>
+    <meta name="theme-color" content="#fdf7fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b141e" media="(prefers-color-scheme: dark)" />
+    <ClientRouter />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Nunito:wght@500;600;700&display=swap"
     />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="192x192" href="/logo192.jpg" />
@@ -77,36 +90,305 @@ const pageUrl = canonical || `${siteUrl}${Astro.url.pathname}`
       }}
     />
   </head>
-  <body class="min-h-dvh bg-background text-foreground">
-    <div class="flex min-h-dvh flex-col">
+  <body class="min-h-dvh text-foreground">
+    <div class="kawaii-shell flex min-h-dvh flex-col">
       <Header />
-      <main class="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 sm:px-6">
+      <main class:list={['w-full min-w-0 flex-1', !fullWidth && 'mx-auto max-w-6xl px-4 sm:px-6']}>
         <slot />
       </main>
       <Footer />
     </div>
     <script>
-      // Add copy buttons to code blocks
+      const media = window.matchMedia('(prefers-color-scheme: dark)')
+
+      const getSystemScheme = () => (media.matches ? 'dark' : 'light')
+      const getStoredScheme = (): 'light' | 'dark' | null => {
+        try {
+          const val = localStorage.getItem('color-scheme')
+          return val === 'light' || val === 'dark' ? val : null
+        } catch {
+          return null
+        }
+      }
+      const getResolvedScheme = () => getStoredScheme() ?? getSystemScheme()
+
+      const notifyThemeChange = () => {
+        window.dispatchEvent(new CustomEvent('kawaii-theme-change', { detail: { theme: getResolvedScheme() } }))
+      }
+
+      const applyScheme = (value: 'light' | 'dark' | null, doc: Document = document) => {
+        const meta = doc.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')
+        if (meta) {
+          meta.content = value ?? 'light dark'
+        }
+        if (doc === document) {
+          notifyThemeChange()
+        }
+      }
+
+      const tagSharedElements = (doc: Document, urlStr: string | undefined | null) => {
+        const tagged: HTMLElement[] = []
+        if (!urlStr) return tagged
+        try {
+          const pathname = new URL(urlStr, location.origin).pathname
+          const projectMatch = pathname.match(/^\/project\/([^/]+)\/?$/)
+          if (projectMatch) {
+            const slug = decodeURIComponent(projectMatch[1])
+            const card = doc.querySelector<HTMLElement>(`[data-project-link="${CSS.escape(slug)}"]`)
+            if (card) {
+              const icon = card.querySelector<HTMLElement>('[data-vt-icon]')
+              const title = card.querySelector<HTMLElement>('[data-vt-title]')
+              if (icon) {
+                icon.style.viewTransitionName = `project-icon-${slug}`
+                tagged.push(icon)
+              }
+              if (title) {
+                title.style.viewTransitionName = `project-title-${slug}`
+                tagged.push(title)
+              }
+            }
+          }
+          const postMatch = pathname.match(/^\/blog\/([^/]+)\/?$/)
+          if (postMatch) {
+            const slug = decodeURIComponent(postMatch[1])
+            const card = doc.querySelector<HTMLElement>(`[data-post-link="${CSS.escape(slug)}"]`)
+            const title = card?.querySelector<HTMLElement>('[data-vt-title]')
+            if (title) {
+              title.style.viewTransitionName = `post-title-${slug}`
+              tagged.push(title)
+            }
+          }
+        } catch {}
+        return tagged
+      }
+
+      const clearAllSharedTags = () => {
+        document.querySelectorAll<HTMLElement>('[data-vt-icon], [data-vt-title]').forEach((el) => {
+          if (el.style.viewTransitionName) {
+            el.style.viewTransitionName = ''
+          }
+        })
+      }
+
+      // Bind global listeners once across ClientRouter navigations
+      const win = window as Window & { __kawaiiBooted?: boolean }
+      if (!win.__kawaiiBooted) {
+        win.__kawaiiBooted = true
+
+        let uaVisualTransition = false
+        let recentEdgeTouchAt = 0
+
+        const htmlCache = new Map<string, string>()
+        const cacheHtml = (pathname: string, html: string) => {
+          if (!html.includes('astro-view-transitions-enabled')) return
+          if (htmlCache.size >= 24 && !htmlCache.has(pathname)) {
+            const firstKey = htmlCache.keys().next().value
+            if (firstKey !== undefined) htmlCache.delete(firstKey)
+          }
+          htmlCache.set(pathname, html)
+        }
+
+        const warmInitial = () => {
+          const initialPath = location.pathname
+          if (htmlCache.has(initialPath)) return
+          fetch(initialPath, { credentials: 'same-origin' })
+            .then((r) => (r.ok ? r.text() : null))
+            .then((text) => {
+              if (text) cacheHtml(initialPath, text)
+            })
+            .catch(() => {})
+        }
+        if ('requestIdleCallback' in window) {
+          ;(window as Window & { requestIdleCallback: (cb: () => void) => void }).requestIdleCallback(warmInitial)
+        } else {
+          setTimeout(warmInitial, 300)
+        }
+
+        window.addEventListener(
+          'touchstart',
+          (ev) => {
+            const t = ev.touches?.[0]
+            if (!t) return
+            if (t.clientX <= 40 || t.clientX >= window.innerWidth - 40) {
+              recentEdgeTouchAt = performance.now()
+            }
+          },
+          { passive: true, capture: true },
+        )
+
+        window.addEventListener(
+          'popstate',
+          (ev) => {
+            const popEv = ev as PopStateEvent & { hasUAVisualTransition?: boolean }
+            if (popEv.hasUAVisualTransition === true) {
+              uaVisualTransition = true
+            } else if (popEv.hasUAVisualTransition === undefined && performance.now() - recentEdgeTouchAt < 1800) {
+              uaVisualTransition = true
+            }
+          },
+          true,
+        )
+
+        const navApi = (window as Window & { navigation?: EventTarget }).navigation
+        navApi?.addEventListener('navigate', (ev) => {
+          const navEv = ev as Event & { hasUAVisualTransition?: boolean }
+          if (navEv.hasUAVisualTransition === true) {
+            uaVisualTransition = true
+          }
+        })
+
+        window.addEventListener('storage', (event) => {
+          if (event.key !== 'color-scheme') return
+          const val = event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : null
+          applyScheme(val)
+        })
+
+        media.addEventListener('change', () => {
+          notifyThemeChange()
+        })
+
+        document.addEventListener('astro:before-preparation', (event: Event) => {
+          const e = event as Event & {
+            to?: URL
+            navigationType?: string
+            newDocument?: Document
+            loader?: () => Promise<void>
+          }
+          clearAllSharedTags()
+          const skipVt = e.navigationType === 'traverse' && uaVisualTransition
+          if (!skipVt && e.to) {
+            tagSharedElements(document, e.to.href)
+          }
+
+          if (e.to && e.to.origin === location.origin && e.loader) {
+            const targetPath = e.to.pathname
+            const origLoader = e.loader
+            if (e.navigationType === 'traverse' && htmlCache.has(targetPath)) {
+              const cached = htmlCache.get(targetPath)!
+              e.loader = async () => {
+                const parsed = new DOMParser().parseFromString(cached, 'text/html')
+                parsed.querySelectorAll('noscript').forEach((el) => el.remove())
+                e.newDocument = parsed
+              }
+            } else {
+              e.loader = async () => {
+                await origLoader()
+                if (e.newDocument) {
+                  cacheHtml(targetPath, `<!doctype html>${e.newDocument.documentElement.outerHTML}`)
+                }
+              }
+            }
+          }
+        })
+
+        document.addEventListener('astro:before-swap', (event: Event) => {
+          const e = event as Event & {
+            from?: URL
+            to?: URL
+            navigationType?: string
+            newDocument?: Document
+            viewTransition?: {
+              ready?: Promise<void>
+              finished?: Promise<void>
+              skipTransition?: () => void
+            }
+          }
+          const skipVt = e.navigationType === 'traverse' && uaVisualTransition
+          uaVisualTransition = false
+          if (!e.newDocument) return
+          // Keep user theme pinned across SPA swap with zero flash
+          applyScheme(getStoredScheme(), e.newDocument)
+          // Suppress initial-load opacity:0 hero animations during in-app transitions
+          e.newDocument.documentElement.dataset.spaNav = '1'
+
+          // Pre-apply /project?type= filter onto newDocument before swap so filtered Back never flashes all cards
+          if (e.to && /^\/project\/?$/.test(e.to.pathname)) {
+            const kind = e.to.searchParams.get('type') ?? ''
+            const filterButtons = e.newDocument.querySelectorAll<HTMLButtonElement>('.project-filter')
+            const validKinds = new Set([...filterButtons].map((btn) => btn.dataset.kind))
+            const resolved = validKinds.has(kind) ? kind : ''
+            filterButtons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.kind === resolved)))
+            e.newDocument.querySelectorAll<HTMLElement>('.project-card').forEach((card) => {
+              card.hidden = resolved !== '' && card.dataset.kind !== resolved
+            })
+          }
+
+          if (skipVt) {
+            clearAllSharedTags()
+            e.viewTransition?.ready?.catch(() => {})
+            e.viewTransition?.finished?.catch(() => {})
+            e.viewTransition?.skipTransition?.()
+            return
+          }
+
+          if (e.from) {
+            tagSharedElements(e.newDocument, e.from.href)
+          }
+        })
+      }
+
+      const bindThemeToggle = () => {
+        document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+          if (btn.dataset.bound) return
+          btn.dataset.bound = '1'
+          btn.addEventListener('click', (event) => {
+            const target = getResolvedScheme() === 'dark' ? 'light' : 'dark'
+            const nextStored = target === getSystemScheme() ? null : target
+            const commit = () => {
+              try {
+                if (nextStored) {
+                  localStorage.setItem('color-scheme', nextStored)
+                } else {
+                  localStorage.removeItem('color-scheme')
+                }
+              } catch {}
+              applyScheme(nextStored)
+            }
+
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            const doc = document as Document & {
+              startViewTransition?: (cb: () => void) => { finished: Promise<void> }
+            }
+            if (reduced || document.visibilityState !== 'visible' || !doc.startViewTransition) {
+              commit()
+              return
+            }
+
+            const rect = btn.getBoundingClientRect()
+            const x = event.clientX || rect.left + rect.width / 2
+            const y = event.clientY || rect.top + rect.height / 2
+            const radius = Math.hypot(
+              Math.max(x, window.innerWidth - x),
+              Math.max(y, window.innerHeight - y),
+            )
+            const root = document.documentElement
+            root.style.setProperty('--vt-x', `${x}px`)
+            root.style.setProperty('--vt-y', `${y}px`)
+            root.style.setProperty('--vt-r', `${radius}px`)
+            root.dataset.vt = 'theme'
+
+            const transition = doc.startViewTransition(commit)
+            transition.finished
+              .catch(() => {})
+              .finally(() => {
+                delete root.dataset.vt
+              })
+          })
+        })
+      }
+
       const addCopyButtons = () => {
         const codeBlocks = document.querySelectorAll('pre')
 
         codeBlocks.forEach((pre) => {
-          // 目录树等展示用的代码块不需要复制按钮
-          if (pre.hasAttribute('data-no-copy')) {
-            return
-          }
-          // Skip if button already exists
-          if (pre.querySelector('.copy-button')) {
-            return
-          }
+          if (pre.hasAttribute('data-no-copy')) return
+          if (pre.parentElement?.classList.contains('code-block-wrapper')) return
 
-          // Create wrapper div for positioning
           const wrapper = document.createElement('div')
           wrapper.className = 'code-block-wrapper'
           pre.parentNode?.insertBefore(wrapper, pre)
           wrapper.appendChild(pre)
 
-          // Create copy button
           const button = document.createElement('button')
           button.type = 'button'
           button.className = 'copy-button'
@@ -127,14 +409,11 @@ const pageUrl = canonical || `${siteUrl}${Astro.url.pathname}`
 
             try {
               await navigator.clipboard.writeText(text)
-
-              // Show check icon
               const copyIcon = button.querySelector('.copy-icon')
               const checkIcon = button.querySelector('.check-icon')
               copyIcon?.classList.add('hidden')
               checkIcon?.classList.remove('hidden')
 
-              // Reset after 2 seconds
               setTimeout(() => {
                 copyIcon?.classList.remove('hidden')
                 checkIcon?.classList.add('hidden')
@@ -148,12 +427,14 @@ const pageUrl = canonical || `${siteUrl}${Astro.url.pathname}`
         })
       }
 
-      // Add copy buttons after DOM is loaded
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', addCopyButtons)
-      } else {
+      const bootPage = () => {
+        clearAllSharedTags()
+        bindThemeToggle()
         addCopyButtons()
       }
+
+      bootPage()
+      document.addEventListener('astro:page-load', bootPage)
     </script>
   </body>
 </html>

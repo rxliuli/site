@@ -27,6 +27,10 @@ export default defineConfig({
   ],
   output: 'static',
   site: 'https://rxliuli.com',
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
 
   markdown: {
     // syntaxHighlight: 'shiki',

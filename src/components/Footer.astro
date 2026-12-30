@@ -6,15 +6,55 @@ const links = [
 ]
 ---
 
-<footer class="mx-auto mt-16 w-full max-w-6xl px-4 sm:px-6">
-  <div
-    class="flex flex-col items-start justify-between gap-4 border-t border-border py-8 font-mono text-xs text-muted-foreground sm:flex-row sm:items-center"
+<footer class="kawaii-wave-section mt-24 bg-[var(--surface-footer)] pt-10 pb-12 sm:mt-28">
+  <svg
+    class="kawaii-wave-svg"
+    viewBox="0 0 1440 104"
+    preserveAspectRatio="none"
+    aria-hidden="true"
   >
-    <p>© {new Date().getFullYear()} rxliuli</p>
-    <div class="flex flex-wrap gap-x-5 gap-y-2">
+    <path
+      fill="var(--surface-footer-wave)"
+      opacity="0.7"
+      d="M0 54 C180 12 330 84 540 46 C740 12 930 82 1160 38 C1290 16 1380 38 1440 50 V104 H0 Z"
+    />
+    <path
+      fill="var(--surface-footer)"
+      d="M0 66 C160 94 310 26 520 50 C730 74 910 18 1130 56 C1270 80 1370 46 1440 38 V104 H0 Z"
+    />
+  </svg>
+
+  <div class="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6">
+    <div class="flex items-center gap-3">
+      <svg
+        class="h-5 w-7 text-primary/85"
+        viewBox="0 0 36 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M18 12 C12 4 4 4.5 4.5 11.5 C5 17 12.5 16.5 18 12 Z" fill="var(--primary-soft)" />
+        <path d="M18 12 C24 4 32 4.5 31.5 11.5 C31 17 23.5 16.5 18 12 Z" fill="var(--primary-soft)" />
+        <circle cx="18" cy="12" r="2.6" fill="currentColor" />
+        <path d="M16.5 14.5 C15 17.5 13 19.5 11.5 21" />
+        <path d="M19.5 14.5 C21 17.5 23 19.5 24.5 21" />
+      </svg>
+      <span class="font-display text-lg font-semibold text-foreground">rxliuli</span>
+      <span class="text-sm text-muted-foreground">© {new Date().getFullYear()}</span>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-center gap-3">
       {
         links.map((link) => (
-          <a href={link.href} target="_blank" rel="noopener noreferrer" class="py-1 transition-colors hover:text-primary">
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="kawaii-pill inline-flex min-h-10 items-center rounded-full bg-[var(--surface-pill)] px-4 py-1.5 font-display text-sm font-medium text-foreground shadow-[0_4px_14px_var(--shadow-soft)] hover:bg-[var(--surface-pill-hover)] hover:text-primary"
+          >
             {link.name}
           </a>
         ))
