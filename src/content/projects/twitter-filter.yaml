@@ -6,9 +6,10 @@ tags: ["AI", "Filter", "Twitter", "Reddit", "Chrome", "Firefox", "Edge", "Safari
 previewImage: /images/projects/twitter-filter.jpg
 featured: true
 created: "2026-02-24"
-updated: "2026-11-22"
+updated: "2027-01-01"
 links:
   - { type: other, icon: website, name: "Website", url: "https://store.rxliuli.com/extensions/twitter-filter/" }
+  - { type: social, icon: github, name: "GitHub", url: "https://github.com/rxliuli/ai-feed-filter" }
   - { type: store, icon: chrome, name: "Chrome", url: "https://chromewebstore.google.com/detail/feed-filter-for-twitter/ejhilomfbamkbfehkjbhemkpaghpcglj" }
   - { type: store, icon: firefox, name: "Firefox", url: "https://addons.mozilla.org/firefox/addon/twitter-filter/" }
   - { type: store, icon: edge, name: "Edge", url: "https://microsoftedge.microsoft.com/addons/detail/bidmffpjhlmfnfmnbfhhakpnbikcbehj" }
@@ -25,7 +26,7 @@ screenshot:
   src: /images/projects/twitter-filter.jpg
   alt: The AI Feed Filter dashboard showing built-in semantic AI topics with Collapse and Hide controls
 install:
-  note: Chrome, Edge, Firefox and Safari, including mobile · Free forever with local rules & starter AI, Pro $4.99/mo
+  note: Chrome, Edge, Firefox and Safari, including mobile · Open source (GPL-3.0) · Free forever with local rules & starter AI, Pro $4.99/mo
 
 blocks:
   - type: features
@@ -111,3 +112,4 @@ privacy:
   - >-
     The extension also sends an anonymous usage ping, at most once a day: a random install ID, the extension version
     and your browser language.
+license: GPL-3.0
