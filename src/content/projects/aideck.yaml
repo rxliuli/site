@@ -1,0 +1,92 @@
+# 项目元数据：列表、首页卡片和详情页头部
+title: "AI DECK"
+description: "Scan your local Coding Agents (100% read-only, zero code uploaded) and unpack a cel-shaded anime SSR character card for your year in coding."
+type: Website
+tags: ["AI", "CLI", "Coding Agents", "Cloudflare Workers"]
+previewImage: /images/projects/aideck.jpg
+created: "2026-12-28"
+updated: "2026-12-29"
+links:
+  - { type: other, icon: website, name: "Website", url: "https://aideck.rxliuli.com" }
+  - { type: other, icon: website, name: "npm", url: "https://www.npmjs.com/package/aideck" }
+  - { type: social, icon: github, name: "GitHub", url: "https://github.com/rxliuli/aideck" }
+
+# 详情页内容
+icon: /images/projects/icons/aideck.png
+tagline: Turn your local Coding Agent logs into a cel-shaded anime SSR card.
+intro: >-
+  If you code across Claude Code, Codex CLI, Cursor, Antigravity, or Copilot Chat, your yearly AI usage is scattered
+  across local logs and SQLite databases. AI DECK scans those histories locally in read-only mode, groups sessions by
+  model family, and unpacks an interactive cel-shaded SSR character card right in your browser.
+screenshot:
+  src: /images/projects/aideck.jpg
+  alt: AI DECK 2026 showing an unpacked cel-shaded Gemini SSR character card flanked by active days, peak hour, co-pilot models, longest battle, tool calls, and coding agent stats
+install:
+  command: npx -y aideck
+  note: macOS, Windows and Linux · Node.js 22.5+ · Free and open source
+
+blocks:
+  - type: steps
+    title: How it works
+    intro: Try the interactive demo on the website, or run one command locally to scan your own coding history.
+    items:
+      - Run `npx -y aideck` in your terminal to launch a local preview server and stream scan progress as each Coding Agent finishes.
+      - Unpack your primary model's SSR card, tap to flip for backside stats, or switch across all six model families and the full roster.
+      - Export a `3:4` SSR poster or `16:9` wide card as PNG locally, or opt in to publish an anonymized share link with dynamic social preview cards.
+
+  - type: features
+    title: What it unpacks
+    items:
+      - title: Cel-shaded SSR character cards
+        body: >-
+          Maps your coding year across **Claude**, **Gemini**, **GPT**, **Grok**, **DeepSeek**, and **Qwen** with
+          SSR / SR / R rarity tiers, 3D holographic tilt, animated live portraits, and backside breakdowns.
+      - title: 10 local Coding Agents
+        body: >-
+          Scans **Antigravity**, **Claude Code**, **Codex CLI**, **Cursor**, **VS Code Copilot Chat**, **Gemini CLI**,
+          **OpenCode**, **Pi**, **Hermes**, and **Grok Bot** across macOS, Windows, and Linux.
+      - title: Live streaming preview
+        body: >-
+          Opens your browser immediately and streams per-agent scan updates over SSE, with day/night themes and
+          English, Chinese, and Japanese UI.
+      - title: Posters and shareable links
+        body: >-
+          Render `3:4` (`900×1200`) or `16:9` (`1200×630`) PNG posters locally in light or night theme, or publish an
+          optional `/s/<id>` page with matching Open Graph and X card previews.
+
+  - type: code
+    title: CLI options
+    intro: Everything works out of the box with `npx -y aideck`, with a few flags for custom years or automation.
+    code: |
+      npx -y aideck               # Scan 2026 logs and open the local preview
+      npx -y aideck --year 2026   # Target a specific year
+      npx -y aideck --json        # Print anonymized summary JSON to stdout and exit
+      npx -y aideck --port 4319   # Custom local preview port
+      npx -y aideck --no-open     # Start local server without auto-opening browser
+
+  - type: list
+    title: Good to know
+    items:
+      - title: Model families, not just clients.
+        body: >-
+          Sessions from different editors and CLI harnesses are normalized and grouped by underlying model family, so
+          switching tools mid-year still gives an accurate yearly summary.
+      - title: Read-only in-memory parsing.
+        body: >-
+          Scanners only read timestamps, model names, turn counts, tool-call counts, and optional token totals, and
+          never write to your agent histories or SQLite databases.
+      - title: Open to new agent harnesses.
+        body: >-
+          Each scanner is a self-contained module under `packages/cli/src/scanners/`, making it straightforward to add
+          support for more Coding Agents via pull request.
+
+privacy:
+  - >-
+    All scanning runs 100% locally and read-only in memory. No source code, prompts, file paths, or repository names
+    ever leave your machine.
+  - >-
+    The local preview fetches optional animated portrait videos from `aideck.rxliuli.com` (falling back to bundled
+    static portraits offline). Publishing a share link is strictly opt-in and uploads only anonymized aggregate counts
+    and an optional OG preview image to Cloudflare KV/R2 for one year, saving an edit token in
+    `~/.cache/aideck/share-state.json` so re-sharing updates the same link in place.
+license: MIT
